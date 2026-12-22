@@ -1,0 +1,33 @@
+﻿@theme {
+  --color-brand-teal: #00808b;
+  --color-brand-aqua: #00a9b5;
+  --color-brand-orange: #f7941e;
+  --color-brand-yellow: #ffc20e;
+
+  --color-charcoal: #1a1a1a;
+  --color-surface: #f9fafb;
+  --color-border-subtle: #e5e7eb;
+
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --container-site: 90rem;
+}
+
+:root {
+  color-scheme: light;
+
+  --if-content-width: 90rem;
+  --if-page-gutter: clamp(1.25rem, 4vw, 4rem);
+
+  --if-text-primary: #1a1a1a;
+  --if-text-secondary: #6b7280;
+
+  --if-background: #ffffff;
+  --if-surface: #f9fafb;
+  --if-border: #e5e7eb;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
