@@ -1,4 +1,4 @@
-﻿import {
+import {
   ArrowDownRight,
   ArrowRight,
   ArrowUpRight,
@@ -502,4 +502,3 @@ export function HomeCallToAction() {
     </section>
   );
 }
-
