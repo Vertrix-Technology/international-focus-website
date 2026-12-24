@@ -8,6 +8,8 @@ import {
 import { ContactPage } from "../features/contact/pages/ContactPage";
 import { HomePage } from "../features/home/pages/HomePage";
 import { NotFoundPage } from "../features/not-found/pages/NotFoundPage";
+import { PrivacyPolicyPage } from "../features/legal/pages/PrivacyPolicyPage";
+import { TermsOfUsePage } from "../features/legal/pages/TermsOfUsePage";
 
 function App() {
   return (
@@ -25,6 +27,8 @@ function App() {
           element={<AltairUnmannedTechnologiesPage />}
         />
         <Route path="/contact" element={<ContactPage />} />
+        <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+        <Route path="/terms-of-use" element={<TermsOfUsePage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </BrowserRouter>

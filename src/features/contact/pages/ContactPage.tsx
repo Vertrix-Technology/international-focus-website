@@ -333,9 +333,15 @@ export function ContactPage() {
 
                 <div className="flex flex-col gap-4 border-t border-[#e8edee] pt-6 sm:flex-row sm:items-center sm:justify-between">
                   <p className="max-w-xs text-xs leading-5 text-[#899497]">
-                    Your information will be used to respond to your enquiry.
-                    Privacy information will be provided before form submission
-                    is enabled.
+                    The contact form is not connected, and your enquiry will not
+                    be sent. Read our{" "}
+                    <Link
+                      to="/privacy-policy"
+                      className="font-medium text-brand-teal underline underline-offset-2 hover:text-[#006d76]"
+                    >
+                      Privacy Policy
+                    </Link>
+                    .
                   </p>
 
                   <button
