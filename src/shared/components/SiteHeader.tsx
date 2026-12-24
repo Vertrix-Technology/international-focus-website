@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
-import { Link, NavLink } from "react-router";
+import { Link, NavLink, useLocation } from "react-router";
 import { Container } from "../layout/Container";
 
 const navigation = [
@@ -14,18 +14,37 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
   }`;
 
 export function SiteHeader() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [menuOpenForPath, setMenuOpenForPath] = useState<string | null>(null);
+  const location = useLocation();
 
+  // The menu is open only for the route on which it was opened.
+  // Navigating to another route closes it without a state update in an effect.
+  const isMenuOpen = menuOpenForPath === location.pathname;
 
   useEffect(() => {
     if (!isMenuOpen) return;
 
+    const mediaQuery = window.matchMedia("(min-width: 768px)");
+
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIsMenuOpen(false);
+      if (event.key === "Escape") {
+        setMenuOpenForPath(null);
+      }
+    };
+
+    const handleBreakpointChange = (event: MediaQueryListEvent) => {
+      if (event.matches) {
+        setMenuOpenForPath(null);
+      }
     };
 
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    mediaQuery.addEventListener("change", handleBreakpointChange);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      mediaQuery.removeEventListener("change", handleBreakpointChange);
+    };
   }, [isMenuOpen]);
 
   return (
@@ -35,7 +54,7 @@ export function SiteHeader() {
           to="/"
           aria-label="International Focus home"
           className="flex shrink-0 items-center gap-3"
-          onClick={() => setIsMenuOpen(false)}
+          onClick={() => setMenuOpenForPath(null)}
         >
           <img
             src="/international-focus-logo.png"
@@ -78,7 +97,9 @@ export function SiteHeader() {
           aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
           aria-expanded={isMenuOpen}
           aria-controls="mobile-navigation"
-          onClick={() => setIsMenuOpen((open) => !open)}
+          onClick={() =>
+            setMenuOpenForPath(isMenuOpen ? null : location.pathname)
+          }
         >
           {isMenuOpen ? (
             <X size={23} aria-hidden="true" />
@@ -104,7 +125,7 @@ export function SiteHeader() {
                     isActive ? "text-brand-teal" : "text-charcoal"
                   }`
                 }
-                onClick={() => setIsMenuOpen(false)}
+                onClick={() => setMenuOpenForPath(null)}
               >
                 {item.label}
               </NavLink>
@@ -113,7 +134,7 @@ export function SiteHeader() {
             <NavLink
               to="/contact"
               className="mt-2 inline-flex items-center justify-center gap-2 bg-brand-teal px-5 py-3 text-sm font-semibold text-white"
-              onClick={() => setIsMenuOpen(false)}
+              onClick={() => setMenuOpenForPath(null)}
             >
               Get in touch
               <ArrowUpRight size={16} aria-hidden="true" />

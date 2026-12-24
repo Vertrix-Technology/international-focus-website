@@ -230,6 +230,8 @@ const sections: LegalSectionData[] = [
 export function PrivacyPolicyPage() {
   return (
     <LegalPageLayout
+      pageTitle="Privacy Policy | International Focus"
+      pageDescription="Read the International Focus website privacy policy and learn how personal information may be handled."
       title="Privacy Policy"
       intro="This policy explains how personal information may be handled in connection with the International Focus website. It is intended to reflect the website's actual features and data practices, rather than the separate online store."
       sections={sections}

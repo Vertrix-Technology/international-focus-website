@@ -1,4 +1,4 @@
-﻿import { useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -108,7 +108,10 @@ export function ContactPage() {
   }
 
   return (
-    <SiteLayout>
+    <SiteLayout
+      pageTitle="Contact Us | International Focus"
+      pageDescription="Get in touch with International Focus for general enquiries, partnerships and collaboration opportunities."
+    >
       <main className="bg-white text-charcoal">
         <section className="relative overflow-hidden bg-[#f7f9f8]">
           <Container className="relative py-20 sm:py-24 lg:py-32">
