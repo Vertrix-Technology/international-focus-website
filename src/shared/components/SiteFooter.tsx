@@ -41,6 +41,16 @@ export function SiteFooter() {
               <li><Link className="hover:text-brand-teal" to="/about">About</Link></li>
               <li><Link className="hover:text-brand-teal" to="/companies">Companies</Link></li>
               <li><Link className="hover:text-brand-teal" to="/contact">Contact</Link></li>
+              <li>
+                <Link className="hover:text-brand-teal" to="/privacy-policy">
+                  Privacy Policy
+                </Link>
+              </li>
+              <li>
+                <Link className="hover:text-brand-teal" to="/terms-of-use">
+                  Terms of Use
+                </Link>
+              </li>
             </ul>
           </div>
 
