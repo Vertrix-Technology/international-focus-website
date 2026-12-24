@@ -5,6 +5,7 @@ import {
   CompaniesPage,
   OblivionTechnologiesPage,
 } from "../features/companies/pages/CompaniesPages";
+import { ContactPage } from "../features/contact/pages/ContactPage";
 import { HomePage } from "../features/home/pages/HomePage";
 import { NotFoundPage } from "../features/not-found/pages/NotFoundPage";
 
@@ -23,6 +24,7 @@ function App() {
           path="/companies/altair-unmanned-technologies"
           element={<AltairUnmannedTechnologiesPage />}
         />
+        <Route path="/contact" element={<ContactPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </BrowserRouter>
