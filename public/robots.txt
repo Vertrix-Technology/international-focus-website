@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://internationalfocus.mooo.com/sitemap.xml

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+﻿import { useState, type FormEvent } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -168,6 +168,7 @@ export function ContactPage() {
                     </label>
                     <input
                       id="fullName"
+                    required
                       name="fullName"
                       autoComplete="name"
                       className={inputClassName}
@@ -191,6 +192,7 @@ export function ContactPage() {
                     </label>
                     <input
                       id="email"
+                    required
                       name="email"
                       type="email"
                       autoComplete="email"
@@ -236,6 +238,7 @@ export function ContactPage() {
                     </label>
                     <select
                       id="enquiryType"
+                    required
                       name="enquiryType"
                       className={`${inputClassName} ${
                         values.enquiryType ? "" : "text-[#9ca3af]"
@@ -270,6 +273,7 @@ export function ContactPage() {
                   </label>
                   <input
                     id="subject"
+                    required
                     name="subject"
                     className={inputClassName}
                     placeholder="What is your enquiry about?"
@@ -292,6 +296,7 @@ export function ContactPage() {
                   </label>
                   <textarea
                     id="message"
+                    required
                     name="message"
                     rows={6}
                     className={`${inputClassName} min-h-40 resize-y`}
@@ -351,7 +356,7 @@ export function ContactPage() {
                     type="submit"
                     className="inline-flex min-h-13 shrink-0 items-center justify-center gap-3 bg-brand-teal px-7 py-4 text-sm font-semibold text-white transition hover:bg-[#006c75] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-teal"
                   >
-                    Submit enquiry
+                    Check enquiry details
                     <Send className="h-4 w-4" />
                   </button>
                 </div>
