@@ -1,0 +1,12 @@
+.git
+.github
+.vscode
+.idea
+node_modules
+dist
+build
+coverage
+.env
+.env.*
+!.env.example
+npm-debug.log*
