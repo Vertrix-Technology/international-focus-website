@@ -250,6 +250,8 @@ const sections: LegalSectionData[] = [
 export function TermsOfUsePage() {
   return (
     <LegalPageLayout
+      pageTitle="Terms of Use | International Focus"
+      pageDescription="Review the terms governing access to and use of the International Focus corporate website."
       title="Terms of Use"
       intro="These terms explain the conditions for accessing and using the International Focus corporate website. They apply to the website as an informational platform and do not replace the separate terms of any independent business or service."
       sections={sections}

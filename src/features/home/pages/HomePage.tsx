@@ -1,4 +1,4 @@
-﻿import { SiteLayout } from "../../../shared/layout/SiteLayout";
+import { SiteLayout } from "../../../shared/layout/SiteLayout";
 import {
   CompaniesSection,
   EcosystemSection,
@@ -11,7 +11,10 @@ import {
 
 export function HomePage() {
   return (
-    <SiteLayout>
+    <SiteLayout
+      pageTitle="International Focus | Engineering Ideas Into Real-World Impact"
+      pageDescription="International Focus brings together independent technology and engineering expertise around a shared vision for practical innovation and meaningful impact."
+    >
       <main className="bg-white text-charcoal">
         <HomeHero />
         <GroupIntroduction />

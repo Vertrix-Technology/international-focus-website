@@ -78,9 +78,11 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-12 border-t border-border-subtle pt-6">
-          <p className="text-xs text-neutral-500">
-            International Focus  Ghana
-          </p>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-500">
+            <span>International Focus</span>
+            <span aria-hidden="true">·</span>
+            <span>Ghana</span>
+          </div>
         </div>
       </Container>
     </footer>

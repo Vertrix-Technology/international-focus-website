@@ -13,6 +13,8 @@ interface LegalPageLayoutProps {
   title: string;
   intro: string;
   sections: LegalSectionData[];
+  pageTitle: string;
+  pageDescription: string;
 }
 
 const headingClass =
@@ -22,9 +24,11 @@ export function LegalPageLayout({
   title,
   intro,
   sections,
+  pageTitle,
+  pageDescription,
 }: LegalPageLayoutProps) {
   return (
-    <SiteLayout>
+    <SiteLayout pageTitle={pageTitle} pageDescription={pageDescription}>
       <main className="bg-white text-charcoal">
         <section className="border-b border-border-subtle bg-[#f7f9f8]">
           <Container className="py-16 sm:py-20 lg:py-24">
