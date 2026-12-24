@@ -1,75 +1,128 @@
-# React + TypeScript + Vite
+# International Focus Website
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The corporate website for International Focus, presenting its shared engineering vision and the independent companies operating within its wider ecosystem.
 
-Currently, two official plugins are available:
+**Production website:** https://internationalfocus.mooo.com
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Technology
 
-## React Compiler
+- React 19
+- TypeScript
+- Vite
+- Tailwind CSS 4
+- React Router 7
+- Lucide React
+- React Icons
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Requirements
 
-## Expanding the ESLint configuration
+- Node.js
+- npm
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Getting Started
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+Clone the repository and install dependencies:
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Start the development server:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm run dev
 ```
+
+## Available Scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Start the development server |
+| `npm run lint` | Run ESLint |
+| `npm run build` | Create a production build |
+| `npm run preview` | Preview the production build |
+| `npx tsc --noEmit` | Run TypeScript type checking |
+
+## Main Routes
+
+| Route | Description |
+|---|---|
+| `/` | Homepage |
+| `/about` | About International Focus |
+| `/companies` | Companies overview |
+| `/companies/oblivion-technologies` | Oblivion Technologies |
+| `/companies/altair-unmanned-technologies` | Altair Unmanned Technologies |
+| `/contact` | Contact page |
+| `/privacy-policy` | Privacy Policy |
+| `/terms-of-use` | Terms of Use |
+
+## Project Structure
+
+```text
+src/
+├── app/          Application setup and routing
+├── features/     Page and feature-specific components
+├── shared/       Shared components and layouts
+├── styles/       Design tokens and global styles
+└── assets/       Application assets
+
+public/           Static assets, favicon, robots.txt and sitemap.xml
+```
+
+## Production Build
+
+Create an optimized production build:
+
+```bash
+npm run build
+```
+
+Vite generates the deployable application files in the `dist/` directory.
+
+To preview the production build locally:
+
+```bash
+npm run preview
+```
+
+The production server must support client-side routing by serving `index.html` for application routes while serving existing static assets normally.
+
+## SEO and Metadata
+
+The website includes:
+
+- Route-aware page titles and descriptions.
+- Canonical URLs.
+- Open Graph metadata.
+- Twitter card metadata.
+- `public/robots.txt`.
+- `public/sitemap.xml`.
+- An SVG favicon.
+
+Route-specific metadata is currently updated client-side. Server-side rendering or prerendering may be considered if dependable route-specific metadata is required for social previews and crawlers that do not execute JavaScript.
+
+## Production Considerations
+
+- **Production origin:** `https://internationalfocus.mooo.com`
+- **Contact form:** The frontend implementation is complete, but enquiry delivery is not connected to a backend or email service.
+- **Legal pages:** The Privacy Policy and Terms of Use require final organisational and legal review before publication.
+- **Company information:** Company-specific contact details and additional approved media remain outstanding.
+- **Deployment:** Hosting and server configuration are managed separately from this repository.
+
+## Deployment
+
+Deploy the contents of the generated `dist/` directory to the production hosting environment.
+
+The hosting environment should provide:
+
+- HTTPS with a valid TLS certificate.
+- Client-side route fallback to `index.html`.
+- Appropriate HTTP caching for static assets.
+- Correct handling of unknown routes and HTTP 404 responses.
+- Public access to the sitemap, robots file and favicon.
+
+---
+
+**International Focus**
+
+*Engineering Ideas Into Impact.*

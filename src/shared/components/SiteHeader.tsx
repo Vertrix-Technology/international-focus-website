@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { Link, NavLink, useLocation } from "react-router";
 import { Container } from "../layout/Container";
@@ -15,10 +15,10 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
 
 export function SiteHeader() {
   const [menuOpenForPath, setMenuOpenForPath] = useState<string | null>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const location = useLocation();
 
   // The menu is open only for the route on which it was opened.
-  // Navigating to another route closes it without a state update in an effect.
   const isMenuOpen = menuOpenForPath === location.pathname;
 
   useEffect(() => {
@@ -29,6 +29,7 @@ export function SiteHeader() {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setMenuOpenForPath(null);
+        menuButtonRef.current?.focus();
       }
     };
 
@@ -73,11 +74,7 @@ export function SiteHeader() {
           className="hidden items-center gap-9 md:flex"
         >
           {navigation.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={linkClass}
-            >
+            <NavLink key={item.to} to={item.to} className={linkClass}>
               {item.label}
             </NavLink>
           ))}
@@ -92,6 +89,7 @@ export function SiteHeader() {
         </nav>
 
         <button
+          ref={menuButtonRef}
           type="button"
           className="inline-flex h-11 w-11 items-center justify-center text-charcoal transition-colors hover:text-brand-teal md:hidden"
           aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}

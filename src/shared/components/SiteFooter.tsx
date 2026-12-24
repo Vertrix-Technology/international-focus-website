@@ -1,4 +1,11 @@
 import { ArrowUpRight } from "lucide-react";
+import {
+  SiFacebook,
+  SiInstagram,
+  SiTiktok,
+  SiWhatsapp,
+  SiX,
+} from "react-icons/si";
 import { Link } from "react-router";
 import { Container } from "../layout/Container";
 
@@ -7,11 +14,61 @@ const companyLinks = [
   { label: "Altair Unmanned Technologies", to: "/companies/altair-unmanned-technologies" },
 ];
 
+const socialLinks = [
+  {
+    label: "X",
+    href: "https://x.com/internatioxw3g",
+    icon: "x",
+  },
+  {
+    label: "Facebook",
+    href: "https://www.facebook.com/InternationalFocusCommunity",
+    icon: "facebook",
+  },
+  {
+    label: "Instagram",
+    href: "https://www.instagram.com/inte.rnationalfocus",
+    icon: "instagram",
+  },
+  {
+    label: "TikTok",
+    href: "https://www.tiktok.com/@internationalfocu7/",
+    icon: "tiktok",
+  },
+  {
+    label: "WhatsApp Channel",
+    href: "https://whatsapp.com/channel/0029Vb6zDyT5kg74PNv1SD30",
+    icon: "whatsapp",
+  },
+];
+
+function SocialIcon({ name }: { name: string }) {
+  const iconProps = {
+    size: 18,
+    "aria-hidden": true as const,
+  };
+
+  switch (name) {
+    case "x":
+      return <SiX {...iconProps} />;
+    case "facebook":
+      return <SiFacebook {...iconProps} />;
+    case "instagram":
+      return <SiInstagram {...iconProps} />;
+    case "tiktok":
+      return <SiTiktok {...iconProps} />;
+    case "whatsapp":
+      return <SiWhatsapp {...iconProps} />;
+    default:
+      return null;
+  }
+}
+
 export function SiteFooter() {
   return (
     <footer className="border-t border-border-subtle bg-surface">
       <Container className="py-12 sm:py-16">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <Link to="/" className="inline-flex items-center gap-3">
               <img
@@ -74,6 +131,28 @@ export function SiteFooter() {
               Start a conversation
               <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
+          </div>
+
+          <div>
+            <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">
+              Follow us
+            </h2>
+            <ul className="mt-5 space-y-3 text-sm">
+              {socialLinks.map((social) => (
+                <li key={social.icon}>
+                  <a
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Visit International Focus on ${social.label} (opens in a new tab)`}
+                    className="inline-flex items-center gap-3 text-neutral-600 transition-colors hover:text-brand-teal focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-teal"
+                  >
+                    <SocialIcon name={social.icon} />
+                    <span>{social.label}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 
