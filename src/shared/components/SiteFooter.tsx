@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+﻿import { ArrowUpRight } from "lucide-react";
 import {
   SiFacebook,
   SiInstagram,
@@ -9,12 +9,43 @@ import {
 import { Link } from "react-router";
 import { Container } from "../layout/Container";
 
-const companyLinks = [
-  { label: "Oblivion Technologies", to: "/companies/oblivion-technologies" },
-  { label: "Altair Unmanned Technologies", to: "/companies/altair-unmanned-technologies" },
+const STORE_URL = "https://store-internationalfocus.mooo.com/";
+
+const exploreLinks = [
+  { label: "Home", to: "/" },
+  { label: "About International Focus", to: "/about" },
+  { label: "Our Companies", to: "/companies" },
+  { label: "Contact", to: "/contact" },
 ];
 
-const socialLinks = [
+const companyLinks = [
+  {
+    label: "Oblivion Technologies",
+    to: "/companies/oblivion-technologies",
+  },
+  {
+    label: "Altair Unmanned Technologies",
+    to: "/companies/altair-unmanned-technologies",
+  },
+];
+
+const legalLinks = [
+  { label: "Privacy Policy", to: "/privacy-policy" },
+  { label: "Terms of Use", to: "/terms-of-use" },
+];
+
+type SocialIconName =
+  | "x"
+  | "facebook"
+  | "instagram"
+  | "tiktok"
+  | "whatsapp";
+
+const socialLinks: {
+  label: string;
+  href: string;
+  icon: SocialIconName;
+}[] = [
   {
     label: "X",
     href: "https://x.com/internatioxw3g",
@@ -42,9 +73,9 @@ const socialLinks = [
   },
 ];
 
-function SocialIcon({ name }: { name: string }) {
+function SocialIcon({ name }: { name: SocialIconName }) {
   const iconProps = {
-    size: 18,
+    size: 17,
     "aria-hidden": true as const,
   };
 
@@ -59,109 +90,135 @@ function SocialIcon({ name }: { name: string }) {
       return <SiTiktok {...iconProps} />;
     case "whatsapp":
       return <SiWhatsapp {...iconProps} />;
-    default:
-      return null;
   }
+}
+
+const footerLinkClass =
+  "inline-flex min-h-8 items-center text-sm text-white/65 transition-colors duration-200 hover:text-brand-yellow focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-yellow";
+
+function FooterLinkList({
+  links,
+}: {
+  links: { label: string; to: string }[];
+}) {
+  return (
+    <ul className="mt-5 space-y-2">
+      {links.map((link) => (
+        <li key={link.to}>
+          <Link to={link.to} className={footerLinkClass}>
+            {link.label}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-border-subtle bg-surface">
-      <Container className="py-12 sm:py-16">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <Link to="/" className="inline-flex items-center gap-3">
+    <footer className="overflow-hidden bg-charcoal text-white">
+      <Container className="pt-14 sm:pt-18 lg:pt-20">
+        <div className="grid gap-12 border-b border-white/15 pb-12 lg:grid-cols-[1.35fr_0.8fr_1fr_0.85fr] lg:gap-10 lg:pb-16">
+          <div className="max-w-sm">
+            <Link
+              to="/"
+              aria-label="International Focus home"
+              className="inline-flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-yellow"
+            >
               <img
                 src="/international-focus-logo.png"
                 alt=""
-                width="40"
-                height="39"
+                width="42"
+                height="41"
                 className="h-10 w-10 object-contain"
               />
-              <span className="text-sm font-bold tracking-[-0.03em]">
+              <span className="text-base font-bold tracking-[-0.035em] text-white">
                 International Focus
               </span>
             </Link>
 
-            <p className="mt-5 max-w-xs text-sm leading-7 text-neutral-600">
-              Independent expertise, united by a shared vision for practical
-              innovation and meaningful impact.
+            <p className="mt-6 text-sm leading-7 text-white/65">
+              A shared identity connecting independently operating engineering
+              businesses, people and ideas.
             </p>
+
+            <div className="mt-7 flex items-center gap-3">
+              <span className="h-px w-8 bg-brand-orange" />
+              <span className="if-technical text-[10px] uppercase tracking-[0.2em] text-white/50">
+                Engineering Ideas Into Real-World Impact
+              </span>
+            </div>
           </div>
 
           <div>
-            <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">
+            <h2 className="if-technical text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-yellow">
               Explore
             </h2>
-            <ul className="mt-5 space-y-3 text-sm">
-              <li><Link className="hover:text-brand-teal" to="/">Home</Link></li>
-              <li><Link className="hover:text-brand-teal" to="/about">About</Link></li>
-              <li><Link className="hover:text-brand-teal" to="/companies">Companies</Link></li>
-              <li><Link className="hover:text-brand-teal" to="/contact">Contact</Link></li>
-              <li>
-                <Link className="hover:text-brand-teal" to="/privacy-policy">
-                  Privacy Policy
-                </Link>
-              </li>
-              <li>
-                <Link className="hover:text-brand-teal" to="/terms-of-use">
-                  Terms of Use
-                </Link>
-              </li>
-            </ul>
+            <FooterLinkList links={exploreLinks} />
           </div>
 
           <div>
-            <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">
-              Our companies
+            <h2 className="if-technical text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-yellow">
+              Independent businesses
             </h2>
-            <ul className="mt-5 space-y-3 text-sm">
-              {companyLinks.map((company) => (
-                <li key={company.to}>
-                  <Link className="hover:text-brand-teal" to={company.to}>
-                    {company.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <Link
-              to="/contact"
-              className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-brand-teal hover:text-[#006d76]"
+            <FooterLinkList links={companyLinks} />
+
+            <a
+              href={STORE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-7 inline-flex min-h-12 w-full max-w-xs items-center justify-between gap-3 bg-brand-orange px-4 py-3 text-sm font-semibold text-charcoal transition-colors duration-200 hover:bg-brand-yellow focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-yellow"
             >
-              Start a conversation
-              <ArrowUpRight size={16} aria-hidden="true" />
-            </Link>
+              Visit the online store
+              <span className="inline-flex items-center gap-2">
+                <ArrowUpRight size={17} aria-hidden="true" />
+                <span className="sr-only">(opens in a new tab)</span>
+              </span>
+            </a>
           </div>
 
-          <div>
-            <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">
-              Follow us
-            </h2>
-            <ul className="mt-5 space-y-3 text-sm">
-              {socialLinks.map((social) => (
-                <li key={social.icon}>
-                  <a
-                    href={social.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Visit International Focus on ${social.label} (opens in a new tab)`}
-                    className="inline-flex items-center gap-3 text-neutral-600 transition-colors hover:text-brand-teal focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-teal"
-                  >
-                    <SocialIcon name={social.icon} />
-                    <span>{social.label}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
+          <div className="grid grid-cols-2 gap-8 lg:grid-cols-1 lg:gap-7">
+            <div>
+              <h2 className="if-technical text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-yellow">
+                Follow
+              </h2>
+              <ul className="mt-5 space-y-3">
+                {socialLinks.map((social) => (
+                  <li key={social.icon}>
+                    <a
+                      href={social.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Visit International Focus on ${social.label} (opens in a new tab)`}
+                      className="inline-flex min-h-8 items-center gap-3 text-sm text-white/65 transition-colors duration-200 hover:text-brand-yellow focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-yellow"
+                    >
+                      <SocialIcon name={social.icon} />
+                      <span>{social.label}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <h2 className="if-technical text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-yellow">
+                Information
+              </h2>
+              <FooterLinkList links={legalLinks} />
+            </div>
           </div>
         </div>
 
-        <div className="mt-12 border-t border-border-subtle pt-6">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-500">
+        <div className="flex flex-col gap-3 py-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-white/50">
             <span>International Focus</span>
             <span aria-hidden="true">·</span>
             <span>Ghana</span>
           </div>
+
+          <span className="if-technical text-[10px] uppercase tracking-[0.16em] text-white/40">
+            Engineering Ideas Into Real-World Impact
+          </span>
         </div>
       </Container>
     </footer>

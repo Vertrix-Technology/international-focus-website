@@ -1,26 +1,15 @@
-﻿import { useState, type FormEvent } from "react";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Building2,
-  Info,
-  MapPin,
-  MessageSquare,
-  Send,
-} from "lucide-react";
+﻿
+import { useState, type FormEvent } from "react";
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Check, CircleAlert, MessageSquare, Send } from "lucide-react";
 import { Link } from "react-router";
+
+import { Reveal } from "../../../shared/components/Reveal";
 import { Container } from "../../../shared/layout/Container";
-import { Section } from "../../../shared/layout/Section";
 import { SiteLayout } from "../../../shared/layout/SiteLayout";
 
-type EnquiryType =
-  | "general"
-  | "partnership"
-  | "business"
-  | "media"
-  | "other";
+type EnquiryType = "general" | "partnership" | "business" | "media" | "other";
 
-export interface ContactFormValues {
+interface ContactFormValues {
   fullName: string;
   email: string;
   organisation: string;
@@ -31,7 +20,7 @@ export interface ContactFormValues {
 
 type ContactFormErrors = Partial<Record<keyof ContactFormValues, string>>;
 
-const initialValues: ContactFormValues = {
+const INITIAL_VALUES: ContactFormValues = {
   fullName: "",
   email: "",
   organisation: "",
@@ -40,15 +29,25 @@ const initialValues: ContactFormValues = {
   message: "",
 };
 
+const ENQUIRY_OPTIONS: { value: EnquiryType; label: string }[] = [
+  { value: "general", label: "General enquiry" },
+  { value: "partnership", label: "Partnership or collaboration" },
+  { value: "business", label: "Business enquiry" },
+  { value: "media", label: "Media enquiry" },
+  { value: "other", label: "Other" },
+];
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 function validateForm(values: ContactFormValues): ContactFormErrors {
   const errors: ContactFormErrors = {};
 
   if (values.fullName.trim().length < 2) {
-    errors.fullName = "Please enter your full name.";
+    errors.fullName = "Please enter your name.";
   }
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
-    errors.email = "Enter a valid email address.";
+  if (!EMAIL_PATTERN.test(values.email.trim())) {
+    errors.email = "Please enter a valid email address.";
   }
 
   if (!values.enquiryType) {
@@ -67,379 +66,506 @@ function validateForm(values: ContactFormValues): ContactFormErrors {
 }
 
 const inputClassName =
-  "mt-2 w-full rounded-sm border border-[#d9dfe1] bg-white px-4 py-3.5 text-sm text-charcoal outline-none transition placeholder:text-[#9ca3af] focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/10";
+  "w-full rounded-none border-0 border-b border-[#D5D8D5] bg-transparent px-0 py-3 text-[15px] text-charcoal outline-none transition-colors placeholder:text-[#969D9D] focus:border-brand-teal";
 
-const labelClassName = "text-sm font-semibold text-charcoal";
+const labelClassName =
+  "mb-2 block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#626C6E]";
+
+interface FieldErrorProps {
+  id: string;
+  message?: string;
+}
+
+function FieldError({ id, message }: FieldErrorProps) {
+  if (!message) return null;
+
+  return (
+    <p id={id} className="mt-2 flex items-start gap-2 text-sm text-red-700" role="alert">
+      <CircleAlert size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
+      <span>{message}</span>
+    </p>
+  );
+}
 
 export function ContactPage() {
-  const [values, setValues] = useState<ContactFormValues>(initialValues);
+  const [values, setValues] = useState<ContactFormValues>(INITIAL_VALUES);
   const [errors, setErrors] = useState<ContactFormErrors>({});
-  const [showIntegrationNotice, setShowIntegrationNotice] = useState(false);
+  const [showValidationNotice, setShowValidationNotice] = useState(false);
 
-  function updateField<K extends keyof ContactFormValues>(
+  const updateField = <K extends keyof ContactFormValues>(
     field: K,
     value: ContactFormValues[K],
-  ) {
+  ) => {
     setValues((current) => ({ ...current, [field]: value }));
-    setErrors((current) => ({ ...current, [field]: undefined }));
-    setShowIntegrationNotice(false);
-  }
+    setShowValidationNotice(false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    if (errors[field]) {
+      setErrors((current) => ({ ...current, [field]: undefined }));
+    }
+  };
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const nextErrors = validateForm(values);
     setErrors(nextErrors);
-    setShowIntegrationNotice(false);
+    setShowValidationNotice(false);
 
-    if (Object.keys(nextErrors).length > 0) {
-      const firstInvalidField = Object.keys(nextErrors)[0];
-      document.getElementById(firstInvalidField)?.focus();
+    const firstInvalidField = Object.keys(nextErrors)[0] as
+      | keyof ContactFormValues
+      | undefined;
+
+    if (firstInvalidField) {
+      document.getElementById(`contact-${firstInvalidField}`)?.focus();
       return;
     }
 
-    /*
-     * Backend handoff:
-     * Send this ContactFormValues object to the agreed contact endpoint.
-     * Add loading, success and failure states when the API contract is available.
-     * Do not report success until the backend confirms that the enquiry was received.
-     */
-    setShowIntegrationNotice(true);
-  }
+    setShowValidationNotice(true);
+  };
 
   return (
     <SiteLayout
-      pageTitle="Contact Us | International Focus"
-      pageDescription="Get in touch with International Focus for general enquiries, partnerships and collaboration opportunities."
+      pageTitle="Contact | International Focus"
+      pageDescription="Get in touch with International Focus about general enquiries, business opportunities, partnerships and collaboration."
     >
-      <main className="bg-white text-charcoal">
-        <section className="relative overflow-hidden bg-[#f7f9f8]">
+      <main className="overflow-hidden bg-white text-charcoal">
+        {/* Page introduction */}
+        <section className="relative border-b border-border-subtle bg-surface">
           <Container className="relative py-20 sm:py-24 lg:py-32">
-            <div className="max-w-3xl">
-              <p className="mb-6 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.2em] text-brand-teal">
-                <span className="h-px w-8 bg-brand-orange" />
-                Contact International Focus
-              </p>
+            <div className="grid gap-12 lg:grid-cols-12 lg:items-end">
+              <div className="lg:col-span-8">
+                <Reveal>
+                  <p className="if-eyebrow mb-7 flex items-center gap-3">
+                    <span className="h-px w-8 bg-brand-orange" />
+                    GET IN TOUCH
+                    <span className="font-mono text-muted">/ 06</span>
+                  </p>
 
-              <h1 className="max-w-3xl text-4xl font-semibold leading-[1.12] tracking-tight sm:text-5xl lg:text-7xl">
-                Let's start a{" "}
-                <span className="text-brand-teal">conversation.</span>
-              </h1>
+                  <h1 className="max-w-4xl text-5xl font-medium leading-[1.05] tracking-[-0.055em] text-charcoal sm:text-6xl lg:text-7xl">
+                    Good things begin
+                    <span className="font-display font-normal italic text-brand-teal">
+                      {" "}with a conversation.
+                    </span>
+                  </h1>
 
-              <p className="mt-7 max-w-2xl text-base leading-8 text-[#687477] sm:text-lg">
-                Have a question, an idea, or an opportunity to explore?
-                Reach out to International Focus. We're open to meaningful
-                conversations, partnerships and possibilities.
-              </p>
+                  <p className="mt-8 max-w-2xl text-base leading-8 text-body sm:text-lg">
+                    Have a question, an idea or an opportunity to explore?
+                    We welcome conversations around engineering, business,
+                    collaboration and the development of practical ideas.
+                  </p>
+                </Reveal>
+              </div>
+
+              <Reveal direction="left" className="lg:col-span-4">
+                <div className="border-l-2 border-brand-orange py-2 pl-6">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
+                    INTERNATIONAL FOCUS
+                  </p>
+                  <p className="mt-4 max-w-xs text-sm leading-7 text-body">
+                    One shared identity. Independently operating businesses.
+                    A common interest in people, engineering and practical
+                    innovation.
+                  </p>
+                  <Link
+                    to="/about"
+                    className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-brand-teal transition-colors hover:text-brand-orange"
+                  >
+                    Discover our story
+                    <ArrowUpRight size={16} aria-hidden="true" />
+                  </Link>
+                </div>
+              </Reveal>
             </div>
 
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-24 -right-16 hidden h-72 w-72 rounded-full border border-brand-teal/10 lg:block"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-12 -right-4 hidden h-48 w-48 rounded-full border border-brand-orange/20 lg:block"
-            />
+            <div className="mt-16 flex items-center justify-between border-t border-[#DCDDD7] pt-5">
+              <span className="if-technical">CONTACT / GHANA</span>
+              <span className="if-technical">LET'S START A CONVERSATION</span>
+            </div>
           </Container>
         </section>
 
-        <Section className="py-16 sm:py-20 lg:py-24">
-          <div className="grid gap-12 lg:grid-cols-[minmax(0,1.5fr)_minmax(280px,0.75fr)] lg:gap-20">
-            <div>
-              <div className="mb-9">
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-teal">
-                  Send an enquiry
-                </p>
-                <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
-                  What would you like to discuss?
-                </h2>
-                <p className="mt-3 max-w-xl text-sm leading-7 text-[#687477]">
-                  Share a few details below so we can understand your enquiry.
-                  Fields marked with an asterisk are required.
-                </p>
-              </div>
+        {/* Contact form and context */}
+        <section className="py-20 sm:py-24 lg:py-28">
+          <Container>
+            <div className="grid gap-16 lg:grid-cols-12 lg:gap-20">
+              <div className="lg:col-span-4">
+                <Reveal>
+                  <p className="if-eyebrow">01 / YOUR ENQUIRY</p>
 
-              <form noValidate onSubmit={handleSubmit} className="space-y-6">
-                <div className="grid gap-6 sm:grid-cols-2">
-                  <div>
-                    <label className={labelClassName} htmlFor="fullName">
-                      Full name <span className="text-brand-orange">*</span>
-                    </label>
-                    <input
-                      id="fullName"
-                    required
-                      name="fullName"
-                      autoComplete="name"
-                      className={inputClassName}
-                      placeholder="Your full name"
-                      value={values.fullName}
-                      onChange={(event) => updateField("fullName", event.target.value)}
-                      aria-invalid={Boolean(errors.fullName)}
-                      aria-describedby={errors.fullName ? "fullName-error" : undefined}
-                      maxLength={100}
-                    />
-                    {errors.fullName && (
-                      <p id="fullName-error" className="mt-2 text-xs text-red-700">
-                        {errors.fullName}
-                      </p>
-                    )}
-                  </div>
+                  <h2 className="mt-6 max-w-sm text-3xl font-medium leading-tight tracking-[-0.04em] sm:text-4xl">
+                    Tell us what you have in mind.
+                  </h2>
 
-                  <div>
-                    <label className={labelClassName} htmlFor="email">
-                      Email address <span className="text-brand-orange">*</span>
-                    </label>
-                    <input
-                      id="email"
-                    required
-                      name="email"
-                      type="email"
-                      autoComplete="email"
-                      className={inputClassName}
-                      placeholder="you@example.com"
-                      value={values.email}
-                      onChange={(event) => updateField("email", event.target.value)}
-                      aria-invalid={Boolean(errors.email)}
-                      aria-describedby={errors.email ? "email-error" : undefined}
-                      maxLength={254}
-                    />
-                    {errors.email && (
-                      <p id="email-error" className="mt-2 text-xs text-red-700">
-                        {errors.email}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                <div className="grid gap-6 sm:grid-cols-2">
-                  <div>
-                    <label className={labelClassName} htmlFor="organisation">
-                      Organisation{" "}
-                      <span className="font-normal text-[#8a9699]">(optional)</span>
-                    </label>
-                    <input
-                      id="organisation"
-                      name="organisation"
-                      autoComplete="organization"
-                      className={inputClassName}
-                      placeholder="Company or organisation"
-                      value={values.organisation}
-                      onChange={(event) =>
-                        updateField("organisation", event.target.value)
-                      }
-                      maxLength={150}
-                    />
-                  </div>
-
-                  <div>
-                    <label className={labelClassName} htmlFor="enquiryType">
-                      Enquiry type <span className="text-brand-orange">*</span>
-                    </label>
-                    <select
-                      id="enquiryType"
-                    required
-                      name="enquiryType"
-                      className={`${inputClassName} ${
-                        values.enquiryType ? "" : "text-[#9ca3af]"
-                      }`}
-                      value={values.enquiryType}
-                      onChange={(event) =>
-                        updateField("enquiryType", event.target.value as EnquiryType | "")
-                      }
-                      aria-invalid={Boolean(errors.enquiryType)}
-                      aria-describedby={
-                        errors.enquiryType ? "enquiryType-error" : undefined
-                      }
-                    >
-                      <option value="">Select an enquiry type</option>
-                      <option value="general">General enquiry</option>
-                      <option value="partnership">Partnership / collaboration</option>
-                      <option value="business">Business enquiry</option>
-                      <option value="media">Media enquiry</option>
-                      <option value="other">Other</option>
-                    </select>
-                    {errors.enquiryType && (
-                      <p id="enquiryType-error" className="mt-2 text-xs text-red-700">
-                        {errors.enquiryType}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                <div>
-                  <label className={labelClassName} htmlFor="subject">
-                    Subject <span className="text-brand-orange">*</span>
-                  </label>
-                  <input
-                    id="subject"
-                    required
-                    name="subject"
-                    className={inputClassName}
-                    placeholder="What is your enquiry about?"
-                    value={values.subject}
-                    onChange={(event) => updateField("subject", event.target.value)}
-                    aria-invalid={Boolean(errors.subject)}
-                    aria-describedby={errors.subject ? "subject-error" : undefined}
-                    maxLength={160}
-                  />
-                  {errors.subject && (
-                    <p id="subject-error" className="mt-2 text-xs text-red-700">
-                      {errors.subject}
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <label className={labelClassName} htmlFor="message">
-                    Your message <span className="text-brand-orange">*</span>
-                  </label>
-                  <textarea
-                    id="message"
-                    required
-                    name="message"
-                    rows={6}
-                    className={`${inputClassName} min-h-40 resize-y`}
-                    placeholder="Tell us a little about what you have in mind..."
-                    value={values.message}
-                    onChange={(event) => updateField("message", event.target.value)}
-                    aria-invalid={Boolean(errors.message)}
-                    aria-describedby={errors.message ? "message-error" : undefined}
-                    maxLength={5000}
-                  />
-                  <div className="mt-2 flex items-start justify-between gap-4">
-                    {errors.message ? (
-                      <p id="message-error" className="text-xs text-red-700">
-                        {errors.message}
-                      </p>
-                    ) : (
-                      <p className="text-xs text-[#899497]">
-                        Please provide at least 20 characters.
-                      </p>
-                    )}
-                    <span className="shrink-0 text-xs tabular-nums text-[#899497]">
-                      {values.message.length}/5000
-                    </span>
-                  </div>
-                </div>
-
-                {showIntegrationNotice && (
-                  <div
-                    role="status"
-                    aria-live="polite"
-                    className="flex gap-3 border border-[#f1d7a9] bg-[#fff9ed] p-4 text-sm leading-6 text-[#76521b]"
-                  >
-                    <Info className="mt-0.5 h-5 w-5 shrink-0" />
-                    <p>
-                      Your details are valid, but this form is not connected to
-                      the contact service yet. Your enquiry has <strong>not</strong>{" "}
-                      been sent. Please check back when the contact service is
-                      available.
-                    </p>
-                  </div>
-                )}
-
-                <div className="flex flex-col gap-4 border-t border-[#e8edee] pt-6 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="max-w-xs text-xs leading-5 text-[#899497]">
-                    The contact form is not connected, and your enquiry will not
-                    be sent. Read our{" "}
-                    <Link
-                      to="/privacy-policy"
-                      className="font-medium text-brand-teal underline underline-offset-2 hover:text-[#006d76]"
-                    >
-                      Privacy Policy
-                    </Link>
-                    .
+                  <p className="mt-6 max-w-sm text-sm leading-7 text-body">
+                    Share a little context so we can understand the nature of
+                    your enquiry. Whether it concerns a business, a possible
+                    collaboration or a general question, start with the form.
                   </p>
 
-                  <button
-                    type="submit"
-                    className="inline-flex min-h-13 shrink-0 items-center justify-center gap-3 bg-brand-teal px-7 py-4 text-sm font-semibold text-white transition hover:bg-[#006c75] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-teal"
+                  <div className="mt-12 border-t border-border-subtle pt-7">
+                    <div className="flex items-start gap-4">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center bg-surface text-brand-teal">
+                        <MessageSquare size={19} aria-hidden="true" />
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-semibold text-charcoal">
+                          A useful starting point
+                        </h3>
+                        <p className="mt-2 text-sm leading-6 text-body">
+                          Choose the enquiry category that best describes
+                          what you would like to discuss.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </Reveal>
+
+                <Reveal delayMs={100}>
+                  <div className="mt-10 border-t border-border-subtle pt-7">
+                    <p className="if-eyebrow">OUR BUSINESSES</p>
+                    <p className="mt-4 text-sm leading-6 text-body">
+                      For enquiries relating to a particular engineering
+                      discipline, you can also explore the businesses within
+                      the International Focus identity.
+                    </p>
+
+                    <div className="mt-5 space-y-4">
+                      <Link
+                        to="/companies/oblivion-technologies"
+                        className="group flex items-center justify-between border-b border-border-subtle pb-4 text-sm font-medium transition-colors hover:text-brand-teal"
+                      >
+                        Oblivion Technologies
+                        <ArrowUpRight
+                          size={16}
+                          className="text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                          aria-hidden="true"
+                        />
+                      </Link>
+
+                      <Link
+                        to="/companies/altair-unmanned-technologies"
+                        className="group flex items-center justify-between border-b border-border-subtle pb-4 text-sm font-medium transition-colors hover:text-brand-teal"
+                      >
+                        Altair Unmanned Technologies
+                        <ArrowUpRight
+                          size={16}
+                          className="text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                          aria-hidden="true"
+                        />
+                      </Link>
+                    </div>
+                  </div>
+                </Reveal>
+              </div>
+
+              <div className="lg:col-span-8">
+                <Reveal direction="up">
+                  <form
+                    onSubmit={handleSubmit}
+                    noValidate
+                    className="border border-border-subtle bg-white p-6 sm:p-9 lg:p-12"
                   >
-                    Check enquiry details
-                    <Send className="h-4 w-4" />
-                  </button>
-                </div>
-              </form>
+                    <div className="mb-10 flex items-start justify-between gap-5">
+                      <div>
+                        <p className="if-eyebrow">CONTACT FORM</p>
+                        <h2 className="mt-3 text-2xl font-medium tracking-[-0.035em] sm:text-3xl">
+                          Your details
+                        </h2>
+                      </div>
+                      <span className="if-technical hidden sm:block">
+                        FORM / 001
+                      </span>
+                    </div>
+
+                    <div className="grid gap-x-8 gap-y-8 sm:grid-cols-2">
+                      <div>
+                        <label htmlFor="contact-fullName" className={labelClassName}>
+                          Full name <span className="text-brand-orange">*</span>
+                        </label>
+                        <input
+                          id="contact-fullName"
+                          name="fullName"
+                          type="text"
+                          autoComplete="name"
+                          required
+                          maxLength={100}
+                          value={values.fullName}
+                          onChange={(event) =>
+                            updateField("fullName", event.target.value)
+                          }
+                          aria-invalid={Boolean(errors.fullName)}
+                          aria-describedby={
+                            errors.fullName ? "contact-fullName-error" : undefined
+                          }
+                          className={inputClassName}
+                          placeholder="Your name"
+                        />
+                        <FieldError
+                          id="contact-fullName-error"
+                          message={errors.fullName}
+                        />
+                      </div>
+
+                      <div>
+                        <label htmlFor="contact-email" className={labelClassName}>
+                          Email address <span className="text-brand-orange">*</span>
+                        </label>
+                        <input
+                          id="contact-email"
+                          name="email"
+                          type="email"
+                          autoComplete="email"
+                          required
+                          maxLength={254}
+                          value={values.email}
+                          onChange={(event) =>
+                            updateField("email", event.target.value)
+                          }
+                          aria-invalid={Boolean(errors.email)}
+                          aria-describedby={
+                            errors.email ? "contact-email-error" : undefined
+                          }
+                          className={inputClassName}
+                          placeholder="you@example.com"
+                        />
+                        <FieldError
+                          id="contact-email-error"
+                          message={errors.email}
+                        />
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="contact-organisation"
+                          className={labelClassName}
+                        >
+                          Organisation
+                          <span className="ml-2 font-normal normal-case tracking-normal text-muted">
+                            (optional)
+                          </span>
+                        </label>
+                        <input
+                          id="contact-organisation"
+                          name="organisation"
+                          type="text"
+                          autoComplete="organization"
+                          maxLength={150}
+                          value={values.organisation}
+                          onChange={(event) =>
+                            updateField("organisation", event.target.value)
+                          }
+                          className={inputClassName}
+                          placeholder="Company or organisation"
+                        />
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="contact-enquiryType"
+                          className={labelClassName}
+                        >
+                          Enquiry type <span className="text-brand-orange">*</span>
+                        </label>
+                        <select
+                          id="contact-enquiryType"
+                          name="enquiryType"
+                          required
+                          value={values.enquiryType}
+                          onChange={(event) =>
+                            updateField(
+                              "enquiryType",
+                              event.target.value as EnquiryType | "",
+                            )
+                          }
+                          aria-invalid={Boolean(errors.enquiryType)}
+                          aria-describedby={
+                            errors.enquiryType
+                              ? "contact-enquiryType-error"
+                              : undefined
+                          }
+                          className={`${inputClassName} appearance-none ${
+                            values.enquiryType ? "" : "text-[#969D9D]"
+                          }`}
+                        >
+                          <option value="" disabled>
+                            Select a category
+                          </option>
+                          {ENQUIRY_OPTIONS.map((option) => (
+                            <option key={option.value} value={option.value}>
+                              {option.label}
+                            </option>
+                          ))}
+                        </select>
+                        <FieldError
+                          id="contact-enquiryType-error"
+                          message={errors.enquiryType}
+                        />
+                      </div>
+
+                      <div className="sm:col-span-2">
+                        <label htmlFor="contact-subject" className={labelClassName}>
+                          Subject <span className="text-brand-orange">*</span>
+                        </label>
+                        <input
+                          id="contact-subject"
+                          name="subject"
+                          type="text"
+                          required
+                          maxLength={160}
+                          value={values.subject}
+                          onChange={(event) =>
+                            updateField("subject", event.target.value)
+                          }
+                          aria-invalid={Boolean(errors.subject)}
+                          aria-describedby={
+                            errors.subject ? "contact-subject-error" : undefined
+                          }
+                          className={inputClassName}
+                          placeholder="What would you like to discuss?"
+                        />
+                        <FieldError
+                          id="contact-subject-error"
+                          message={errors.subject}
+                        />
+                      </div>
+
+                      <div className="sm:col-span-2">
+                        <div className="flex items-end justify-between gap-4">
+                          <label
+                            htmlFor="contact-message"
+                            className={labelClassName}
+                          >
+                            Message <span className="text-brand-orange">*</span>
+                          </label>
+                          <span className="mb-2 font-mono text-[10px] text-muted">
+                            {values.message.length}/5000
+                          </span>
+                        </div>
+                        <textarea
+                          id="contact-message"
+                          name="message"
+                          required
+                          rows={6}
+                          maxLength={5000}
+                          value={values.message}
+                          onChange={(event) =>
+                            updateField("message", event.target.value)
+                          }
+                          aria-invalid={Boolean(errors.message)}
+                          aria-describedby={
+                            errors.message ? "contact-message-error" : undefined
+                          }
+                          className={`${inputClassName} min-h-36 resize-y border border-border-subtle px-4 py-4 focus:border-brand-teal`}
+                          placeholder="Tell us a little about your enquiry..."
+                        />
+                        <FieldError
+                          id="contact-message-error"
+                          message={errors.message}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="mt-8 border-t border-border-subtle pt-7">
+                      <p className="text-xs leading-6 text-muted">
+                        By providing your details, you acknowledge that you
+                        have read our{" "}
+                        <Link
+                          to="/privacy-policy"
+                          className="font-semibold text-brand-teal underline decoration-brand-teal/40 underline-offset-4 hover:text-brand-orange"
+                        >
+                          Privacy Policy
+                        </Link>
+                        .
+                      </p>
+
+                      <button
+                        type="submit"
+                        className="group mt-7 inline-flex min-h-14 w-full items-center justify-between gap-5 bg-brand-teal px-6 py-4 text-left text-sm font-semibold text-white transition-colors hover:bg-charcoal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-orange sm:w-auto sm:min-w-64"
+                      >
+                        <span className="flex items-center gap-3">
+                          <Send size={16} aria-hidden="true" />
+                          Check enquiry details
+                        </span>
+                        <ArrowRight
+                          size={17}
+                          className="transition-transform group-hover:translate-x-1"
+                          aria-hidden="true"
+                        />
+                      </button>
+                    </div>
+
+                    {showValidationNotice && (
+                      <div
+                        className="mt-8 border-l-2 border-brand-orange bg-surface p-5"
+                        role="status"
+                        aria-live="polite"
+                      >
+                        <div className="flex items-start gap-3">
+                          <Check
+                            size={19}
+                            className="mt-0.5 shrink-0 text-brand-teal"
+                            aria-hidden="true"
+                          />
+                          <div>
+                            <h3 className="text-sm font-semibold text-charcoal">
+                              Your details passed local validation
+                            </h3>
+                            <p className="mt-2 text-sm leading-6 text-body">
+                              This form is not connected to a contact service.
+                              Your enquiry has not been sent to International
+                              Focus. This message is not a submission
+                              confirmation.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </form>
+                </Reveal>
+
+                <p className="mt-5 text-xs leading-6 text-muted">
+                  Please do not include passwords, financial details or other
+                  sensitive or confidential information in this form.
+                </p>
+              </div>
             </div>
+          </Container>
+        </section>
 
-            <aside className="h-fit bg-[#1a2527] p-7 text-white sm:p-9 lg:mt-1">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#70c5c9]">
-                Connect with us
-              </p>
-              <h2 className="mt-4 text-2xl font-semibold leading-tight">
-                One shared vision. Different areas of expertise.
-              </h2>
-              <p className="mt-4 text-sm leading-7 text-white/65">
-                International Focus brings together independent companies
-                working across different areas of technology and engineering.
-                Use this channel for general enquiries and conversations
-                involving the wider group.
-              </p>
+        {/* Closing section */}
+        <section className="overflow-hidden bg-charcoal py-20 text-white sm:py-24">
+          <Container>
+            <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
+              <Reveal className="lg:col-span-8">
+                <p className="if-eyebrow text-brand-yellow">
+                  BEYOND THE FIRST CONVERSATION
+                </p>
+                <h2 className="mt-6 max-w-3xl text-4xl font-medium leading-[1.1] tracking-[-0.045em] sm:text-5xl lg:text-6xl">
+                  Explore what we're building, and the people behind it.
+                </h2>
+              </Reveal>
 
-              <div className="my-8 border-t border-white/15" />
-
-              <div className="flex gap-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center bg-white/10 text-[#70c5c9]">
-                  <MapPin className="h-5 w-5" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-semibold">Our base</h3>
-                  <p className="mt-1 text-sm leading-6 text-white/60">
-                    Based in Ghana. Connected by a shared vision.
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-7 flex gap-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center bg-white/10 text-[#70c5c9]">
-                  <MessageSquare className="h-5 w-5" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-semibold">Company-specific enquiries</h3>
-                  <p className="mt-1 text-sm leading-6 text-white/60">
-                    For a more focused enquiry, explore the profiles of our
-                    individual companies.
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-8 space-y-3">
-                <Link
-                  to="/companies/oblivion-technologies"
-                  className="group flex items-center justify-between border border-white/15 px-4 py-4 text-sm transition hover:border-[#70c5c9]/60 hover:bg-white/5"
-                >
-                  <span className="flex items-center gap-3">
-                    <Building2 className="h-4 w-4 text-[#70c5c9]" />
-                    Oblivion Technologies
-                  </span>
-                  <ArrowUpRight className="h-4 w-4 text-white/50 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" />
-                </Link>
-
-                <Link
-                  to="/companies/altair-unmanned-technologies"
-                  className="group flex items-center justify-between border border-white/15 px-4 py-4 text-sm transition hover:border-[#70c5c9]/60 hover:bg-white/5"
-                >
-                  <span className="flex items-center gap-3">
-                    <Building2 className="h-4 w-4 text-[#70c5c9]" />
-                    Altair Unmanned Technologies
-                  </span>
-                  <ArrowUpRight className="h-4 w-4 text-white/50 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" />
-                </Link>
-              </div>
-
-              <div className="mt-9 border-t border-white/15 pt-6">
+              <Reveal direction="left" className="lg:col-span-4">
+                <p className="max-w-sm text-sm leading-7 text-[#C1C8C8]">
+                  Learn more about our shared identity, the businesses that
+                  operate within it and the engineering interests that bring
+                  them together.
+                </p>
                 <Link
                   to="/companies"
-                  className="inline-flex items-center gap-2 text-sm font-semibold text-[#8bd2d5] transition hover:text-white"
+                  className="group mt-7 inline-flex items-center gap-3 border-b border-brand-yellow pb-3 text-sm font-semibold text-white transition-colors hover:text-brand-yellow"
                 >
                   Explore our companies
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowDownRight
+                    size={17}
+                    className="transition-transform group-hover:translate-x-1 group-hover:translate-y-1"
+                    aria-hidden="true"
+                  />
                 </Link>
-              </div>
-            </aside>
-          </div>
-        </Section>
+              </Reveal>
+            </div>
+          </Container>
+        </section>
       </main>
     </SiteLayout>
   );
