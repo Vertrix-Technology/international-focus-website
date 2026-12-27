@@ -1,7 +1,31 @@
-﻿import { ArrowDown, ArrowUpRight, Compass, Handshake, Lightbulb, ShieldCheck, Target, TrendingUp, Users, Award } from "lucide-react";
+﻿import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUpRight,
+  Award,
+  Compass,
+  GraduationCap,
+  Handshake,
+  Lightbulb,
+  ShieldCheck,
+  Target,
+  TrendingUp,
+  Users,
+} from "lucide-react";
 import { Link } from "react-router";
+import { SITE_IMAGES } from "../../../shared/assets/site-images";
+import { Reveal } from "../../../shared/components/Reveal";
 import { Container } from "../../../shared/layout/Container";
-import { Section } from "../../../shared/layout/Section";
+
+const peopleDevelopmentActivities = [
+  "Mentorship sessions",
+  "Student training",
+  "Internships",
+  "Engineering workshops",
+  "Project collaborations",
+  "Practical demonstrations",
+  "Support for student-led projects",
+];
 
 const values = [
   {
@@ -57,50 +81,71 @@ const values = [
 
 function AboutHero() {
   return (
-    <section className="relative overflow-hidden bg-[#f5f7f6]">
-      <Container className="relative grid min-h-[520px] items-center gap-12 py-24 lg:grid-cols-[1.15fr_0.85fr] lg:py-32">
-        <div className="max-w-3xl">
-          <p className="mb-7 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.2em] text-brand-teal">
+    <section className="overflow-hidden bg-paper">
+      <Container className="grid items-center gap-12 py-16 sm:py-20 lg:min-h-[660px] lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-24">
+        <Reveal className="relative z-10">
+          <p className="if-eyebrow flex items-center gap-3">
             <span className="h-px w-9 bg-brand-orange" />
             About International Focus
           </p>
 
-          <h1 className="max-w-3xl text-5xl font-semibold leading-[1.08] tracking-[-0.055em] text-charcoal sm:text-6xl lg:text-7xl">
-            Driven by innovation.{" "}
-            <span className="text-brand-teal">Grounded in purpose.</span>
+          <h1 className="if-display mt-7 max-w-3xl text-5xl leading-[1.04] tracking-[-0.055em] text-charcoal sm:text-6xl lg:text-[4.5rem]">
+            Engineering begins when{" "}
+            <span className="text-brand-teal">knowledge meets practice.</span>
           </h1>
 
-          <p className="mt-8 max-w-xl text-base leading-8 text-gray-600 sm:text-lg">
-            We bring together independent technology and engineering
-            expertise around a shared belief: ideas should move beyond
-            possibility and become practical solutions that make a difference.
+          <p className="mt-8 max-w-xl text-base leading-8 text-body sm:text-lg sm:leading-9">
+            International Focus connects people, ideas and independent
+            engineering expertise around a shared belief: knowledge becomes
+            more meaningful when it can be put to work.
           </p>
 
           <a
             href="#who-we-are"
-            className="mt-10 inline-flex items-center gap-3 text-sm font-semibold text-charcoal transition-colors hover:text-brand-teal"
+            className="mt-10 inline-flex min-h-11 items-center gap-3 border-b border-brand-teal pb-2 text-sm font-semibold text-charcoal transition-colors hover:text-brand-teal focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-teal"
           >
-            Get to know us
-            <ArrowDown size={17} aria-hidden="true" />
+            Discover our story
+            <ArrowDown size={16} aria-hidden="true" />
           </a>
-        </div>
+        </Reveal>
 
-        <div className="relative hidden min-h-[340px] items-center justify-center lg:flex">
-          <div className="absolute right-8 top-4 h-64 w-64 rounded-full border border-brand-teal/20" />
-          <div className="absolute bottom-4 left-8 h-52 w-52 rounded-full border border-brand-orange/30" />
-          <div className="relative flex h-64 w-64 items-center justify-center bg-charcoal">
-            <img
-              src="/international-focus-logo.png"
-              alt=""
-              className="h-36 w-36 object-contain"
-            />
-            <span className="absolute bottom-7 text-[10px] font-semibold uppercase tracking-[0.25em] text-white/70">
-              Ideas into impact
+        <Reveal
+          direction="left"
+          className="relative mx-auto w-full max-w-xl lg:ml-auto"
+        >
+          <div className="relative">
+            <div className="absolute -right-3 -top-3 h-24 w-24 border-r border-t border-brand-orange sm:-right-5 sm:-top-5 sm:h-32 sm:w-32" />
+            <div className="absolute -bottom-3 -left-3 h-24 w-24 border-b border-l border-brand-teal/50 sm:-bottom-5 sm:-left-5 sm:h-32 sm:w-32" />
+            <div className="relative aspect-[4/4.3] overflow-hidden bg-[#dfe6e2]">
+              <img
+                src={SITE_IMAGES.peopleDevelopment.handsOnEngineering.src}
+                alt={SITE_IMAGES.peopleDevelopment.handsOnEngineering.alt}
+                width="1200"
+                height="1290"
+                fetchPriority="high"
+                className="h-full w-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-charcoal/55 via-transparent to-transparent" />
+              <div className="absolute bottom-0 left-0 right-0 p-6 text-white sm:p-8">
+                <span className="if-technical text-[10px] uppercase tracking-[0.2em] text-white/70">
+                  Knowledge in practice
+                </span>
+                <p className="mt-2 max-w-xs text-xl font-medium leading-snug sm:text-2xl">
+                  Building capability through hands-on engineering.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="absolute -bottom-8 right-5 hidden bg-white px-5 py-4 shadow-sm sm:block lg:-right-8">
+            <span className="if-technical block text-[10px] uppercase tracking-[0.16em] text-muted">
+              OUR APPROACH
+            </span>
+            <span className="mt-1 block text-sm font-semibold text-charcoal">
+              Engineering Ideas Into Real-World Impact
             </span>
           </div>
-          <span className="absolute right-0 top-1/2 h-3 w-3 bg-brand-orange" />
-          <span className="absolute bottom-10 left-4 h-2 w-2 rounded-full bg-brand-teal" />
-        </div>
+        </Reveal>
       </Container>
     </section>
   );
@@ -108,75 +153,172 @@ function AboutHero() {
 
 function WhoWeAreSection() {
   return (
-    <Section id="who-we-are">
-      <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand-teal">
-            Who we are
-          </p>
-          <h2 className="mt-5 text-3xl font-semibold leading-tight tracking-[-0.04em] text-charcoal sm:text-4xl">
-            Different disciplines. One shared direction.
-          </h2>
-        </div>
+    <section
+      id="who-we-are"
+      className="scroll-mt-20 bg-white py-20 sm:py-24 lg:py-32"
+    >
+      <Container>
+        <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">
+          <Reveal>
+            <p className="if-eyebrow">01 / Who we are</p>
+            <h2 className="if-display mt-6 max-w-lg text-4xl leading-[1.12] tracking-[-0.045em] text-charcoal sm:text-5xl">
+              A shared identity across independent engineering businesses.
+            </h2>
+          </Reveal>
 
-        <div className="space-y-6 text-base leading-8 text-gray-600">
-          <p>
-            International Focus is a shared identity connecting independent
-            companies working across technology and engineering. Each brings
-            its own expertise, operations and approach to solving problems.
-          </p>
-          <p>
-            Our collective direction is shaped by a common commitment to
-            innovation, practical engineering and solutions that respond to
-            real needs.
-          </p>
-          <p>
-            From electronics and embedded technologies to unmanned aviation,
-            our areas of expertise reflect a belief that progress happens when
-            knowledge is put into practice.
-          </p>
+          <Reveal direction="left" className="lg:pt-2">
+            <div className="max-w-2xl space-y-6 text-base leading-8 text-body sm:text-lg sm:leading-9">
+              <p>
+                International Focus is a shared identity connecting
+                independently operating companies working across technology
+                and engineering. Each brings its own expertise, operations
+                and approach to solving problems.
+              </p>
+              <p>
+                Our collective direction is shaped by a common commitment to
+                innovation, practical engineering and solutions that respond
+                to real needs.
+              </p>
+              <p>
+                From electronics and embedded technologies to unmanned
+                aviation, our areas of expertise reflect a belief that
+                progress happens when knowledge is put into practice.
+              </p>
+            </div>
+            <div className="mt-10 flex items-center gap-4 border-t border-border-subtle pt-6">
+              <span className="if-technical text-xs text-brand-teal">
+                A shared identity
+              </span>
+              <span className="h-px flex-1 bg-border-subtle" />
+              <span className="if-technical text-xs text-muted">
+                Independent operations
+              </span>
+            </div>
+          </Reveal>
         </div>
-      </div>
-    </Section>
+      </Container>
+    </section>
   );
 }
 
 function OriginSection() {
   return (
     <section className="overflow-hidden bg-charcoal text-white">
-      <Container className="grid gap-12 py-20 sm:py-24 lg:grid-cols-[0.85fr_1.15fr] lg:gap-24 lg:py-32">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand-aqua">
-            Where the journey began
-          </p>
-          <h2 className="mt-6 text-4xl font-semibold leading-[1.12] tracking-[-0.045em] sm:text-5xl">
-            From knowledge
-            <br />
-            to application.
-          </h2>
-          <div className="mt-10 h-1 w-16 bg-brand-orange" />
+      <Container className="py-20 sm:py-24 lg:py-32">
+        <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-24">
+          <Reveal>
+            <p className="if-eyebrow text-brand-aqua">02 / Where it began</p>
+            <h2 className="if-display mt-7 max-w-xl text-4xl leading-[1.1] tracking-[-0.045em] text-white sm:text-5xl lg:text-6xl">
+              From academic learning to practical engineering.
+            </h2>
+            <div className="mt-9 h-1 w-16 bg-brand-orange" />
+          </Reveal>
+
+          <Reveal direction="left">
+            <div className="space-y-6 text-base leading-8 text-white/70 sm:text-lg sm:leading-9">
+              <p>
+                International Focus began with a shared ambition among
+                graduate engineers in Ghana: to help bridge the gap between
+                what students learn and what they can build, test and apply
+                in the real world.
+              </p>
+              <p>
+                The original motivation was to support students and emerging
+                innovators, particularly those approaching the end of their
+                academic journeys, with practical guidance in engineering
+                and technology.
+              </p>
+              <p>
+                This included electronics project development, circuit
+                design, simulation, embedded systems, robotics, automation,
+                programming and prototype development.
+              </p>
+              <p className="border-l-2 border-brand-orange pl-5 text-white">
+                That practical, problem-solving mindset remains central to
+                the direction of International Focus.
+              </p>
+            </div>
+          </Reveal>
         </div>
 
-        <div className="space-y-6 text-base leading-8 text-white/70">
-          <p>
-            International Focus began with a shared ambition among graduate
-            engineers in Ghana: to help close the gap between what students
-            learn and what they can build, test and apply in the real world.
-          </p>
-          <p>
-            The original motivation was to support students and innovators,
-            particularly those approaching the end of their academic journeys,
-            with practical guidance in engineering and technology.
-          </p>
-          <p>
-            This included areas such as electronics project development,
-            circuit design, simulation, embedded systems, robotics,
-            automation, programming and prototype development.
-          </p>
-          <p className="text-white">
-            That practical, problem-solving mindset remains central to the
-            direction of International Focus.
-          </p>
+        <Reveal className="mt-16 lg:mt-20">
+          <figure className="relative grid overflow-hidden bg-white/5 md:grid-cols-[1.15fr_0.85fr]">
+            <div className="aspect-[16/10] overflow-hidden md:aspect-auto">
+              <img
+                src={SITE_IMAGES.peopleDevelopment.electronicsPractice.src}
+                alt={SITE_IMAGES.peopleDevelopment.electronicsPractice.alt}
+                width="1200"
+                height="750"
+                loading="lazy"
+                className="h-full w-full object-cover"
+              />
+            </div>
+            <figcaption className="flex flex-col justify-center p-7 sm:p-10 lg:p-14">
+              <span className="if-technical text-[10px] uppercase tracking-[0.2em] text-brand-aqua">
+                The starting point
+              </span>
+              <p className="if-display mt-5 text-2xl leading-snug text-white sm:text-3xl">
+                Learning should create the confidence to experiment, build
+                and solve.
+              </p>
+              <span className="mt-8 h-px w-12 bg-brand-orange" />
+            </figcaption>
+          </figure>
+        </Reveal>
+      </Container>
+    </section>
+  );
+}
+
+function PeopleDevelopmentSection() {
+  return (
+    <section className="bg-paper py-20 sm:py-24 lg:py-32">
+      <Container>
+        <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-24">
+          <Reveal>
+            <p className="if-eyebrow">03 / People and progress</p>
+            <h2 className="if-display mt-6 max-w-lg text-4xl leading-[1.12] tracking-[-0.045em] text-charcoal sm:text-5xl">
+              Engineering grows when people grow.
+            </h2>
+            <p className="mt-7 max-w-lg text-base leading-8 text-body">
+              Practical engineering is not only about what gets built. It is
+              also about the people who gain the knowledge, confidence and
+              experience to take ideas further.
+            </p>
+            <p className="mt-5 max-w-lg text-base leading-8 text-body">
+              International Focus supports students, young engineers and
+              emerging innovators through opportunities to learn, collaborate
+              and engage with engineering in practice.
+            </p>
+            <div className="mt-9 flex items-center gap-3 text-sm font-semibold text-brand-teal">
+              <GraduationCap size={20} aria-hidden="true" />
+              Learning through practical engagement
+            </div>
+          </Reveal>
+
+          <Reveal direction="left">
+            <div className="border-t border-border-subtle">
+              {peopleDevelopmentActivities.map((activity, index) => (
+                <div
+                  key={activity}
+                  className="grid grid-cols-[2.5rem_1fr_auto] items-center gap-4 border-b border-border-subtle py-5 sm:py-6"
+                >
+                  <span className="if-technical text-xs text-brand-teal">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <h3 className="text-base font-medium text-charcoal sm:text-lg">
+                    {activity}
+                  </h3>
+                  <ArrowUpRight
+                    size={17}
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                    className="text-muted"
+                  />
+                </div>
+              ))}
+            </div>
+          </Reveal>
         </div>
       </Container>
     </section>
@@ -185,130 +327,154 @@ function OriginSection() {
 
 function PhilosophySection() {
   return (
-    <Section className="bg-[#f5f7f6]">
-      <div className="mb-14 max-w-2xl">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand-teal">
-          What guides us
-        </p>
-        <h2 className="mt-5 text-3xl font-semibold tracking-[-0.04em] text-charcoal sm:text-4xl">
-          Turning knowledge into possibility.
-        </h2>
-        <p className="mt-5 leading-8 text-gray-600">
-          Our vision and mission express the direction we work towards and
-          the purpose behind our collective efforts.
-        </p>
-      </div>
+    <section className="bg-white py-20 sm:py-24 lg:py-32">
+      <Container>
+        <Reveal className="mb-14 max-w-2xl">
+          <p className="if-eyebrow">04 / What guides us</p>
+          <h2 className="if-display mt-6 text-4xl leading-[1.12] tracking-[-0.045em] text-charcoal sm:text-5xl">
+            A clear purpose. A direction worth pursuing.
+          </h2>
+          <p className="mt-6 text-base leading-8 text-body">
+            Our vision and mission express the direction we work towards and
+            the purpose behind our collective efforts.
+          </p>
+        </Reveal>
 
-      <div className="grid gap-px bg-gray-200 md:grid-cols-2">
-        <article className="bg-white p-8 sm:p-12">
-          <div className="flex h-12 w-12 items-center justify-center bg-brand-teal/10 text-brand-teal">
-            <Compass size={23} aria-hidden="true" />
-          </div>
-          <p className="mt-8 text-xs font-bold uppercase tracking-[0.18em] text-brand-teal">
-            Our vision
-          </p>
-          <h3 className="mt-4 text-2xl font-semibold tracking-tight text-charcoal">
-            The future we aspire to create.
-          </h3>
-          <p className="mt-5 text-base leading-8 text-gray-600">
-            To be a world-class organization and a catalyst for effective
-            innovation, engineering solutions, and positive impact in the
-            society and beyond.
-          </p>
-        </article>
+        <div className="grid gap-px bg-border-subtle md:grid-cols-2">
+          <Reveal>
+            <article className="h-full bg-paper p-8 sm:p-10 lg:p-14">
+              <div className="flex h-12 w-12 items-center justify-center bg-brand-teal/10 text-brand-teal">
+                <Compass size={23} aria-hidden="true" />
+              </div>
+              <p className="if-eyebrow mt-8">Our vision</p>
+              <h3 className="if-display mt-4 text-2xl leading-snug text-charcoal sm:text-3xl">
+                Our vision
+              </h3>
+              <p className="mt-6 text-base leading-8 text-body">
+                To be a world-class organization and a catalyst for effective
+                innovation, engineering solutions, and positive impact in the
+                society and beyond.
+              </p>
+            </article>
+          </Reveal>
 
-        <article className="bg-white p-8 sm:p-12">
-          <div className="flex h-12 w-12 items-center justify-center bg-brand-orange/10 text-brand-orange">
-            <Target size={23} aria-hidden="true" />
-          </div>
-          <p className="mt-8 text-xs font-bold uppercase tracking-[0.18em] text-brand-teal">
-            Our mission
-          </p>
-          <h3 className="mt-4 text-2xl font-semibold tracking-tight text-charcoal">
-            The work that moves us forward.
-          </h3>
-          <p className="mt-5 text-base leading-8 text-gray-600">
-            To engineer innovative solutions and deliver exceptional services
-            that solve real-world problems, drive progress, and create lasting
-            impact in the communities we serve.
-          </p>
-        </article>
-      </div>
-    </Section>
+          <Reveal direction="left">
+            <article className="h-full bg-paper p-8 sm:p-10 lg:p-14">
+              <div className="flex h-12 w-12 items-center justify-center bg-brand-orange/10 text-brand-orange">
+                <Target size={23} aria-hidden="true" />
+              </div>
+              <p className="if-eyebrow mt-8">Our mission</p>
+              <h3 className="if-display mt-4 text-2xl leading-snug text-charcoal sm:text-3xl">
+                Our mission
+              </h3>
+              <p className="mt-6 text-base leading-8 text-body">
+                To engineer innovative solutions and deliver exceptional
+                services that solve real-world problems, drive progress, and
+                create lasting impact in the communities we serve.
+              </p>
+            </article>
+          </Reveal>
+        </div>
+      </Container>
+    </section>
   );
 }
 
 function ValuesSection() {
   return (
-    <Section>
-      <div className="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-        <div className="max-w-2xl">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand-teal">
-            Our values
-          </p>
-          <h2 className="mt-5 text-3xl font-semibold tracking-[-0.04em] text-charcoal sm:text-4xl">
-            Principles behind every possibility.
-          </h2>
-        </div>
-        <p className="max-w-sm text-sm leading-7 text-gray-500">
-          These principles shape how we approach our work, our relationships
-          and the impact we aim to make.
-        </p>
-      </div>
-
-      <div className="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-        {values.map(({ number, title, description, icon: Icon }) => (
-          <article key={number} className="border-t border-gray-200 pt-6">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold tracking-widest text-brand-teal">
-                {number}
-              </span>
-              <Icon
-                size={21}
-                strokeWidth={1.6}
-                className="text-brand-teal"
-                aria-hidden="true"
-              />
-            </div>
-            <h3 className="mt-7 text-xl font-semibold text-charcoal">
-              {title}
-            </h3>
-            <p className="mt-3 text-sm leading-7 text-gray-600">
-              {description}
+    <section className="bg-paper py-20 sm:py-24 lg:py-32">
+      <Container>
+        <div className="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <Reveal className="max-w-2xl">
+            <p className="if-eyebrow">05 / Our values</p>
+            <h2 className="if-display mt-6 text-4xl leading-[1.12] tracking-[-0.045em] text-charcoal sm:text-5xl">
+              The values that guide our work.
+            </h2>
+          </Reveal>
+          <Reveal direction="left" className="max-w-sm">
+            <p className="text-sm leading-7 text-body">
+              These principles shape how we approach our work, our
+              relationships and the impact we aim to make.
             </p>
-          </article>
-        ))}
-      </div>
-    </Section>
+          </Reveal>
+        </div>
+
+        <div className="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+          {values.map(({ number, title, description, icon: Icon }, index) => (
+            <Reveal key={number} delayMs={index * 60}>
+              <article className="h-full border-t border-border-subtle pt-6">
+                <div className="flex items-center justify-between">
+                  <span className="if-technical text-xs text-brand-teal">
+                    {number}
+                  </span>
+                  <Icon
+                    size={21}
+                    strokeWidth={1.6}
+                    className="text-brand-teal"
+                    aria-hidden="true"
+                  />
+                </div>
+                <h3 className="mt-7 text-xl font-semibold text-charcoal">
+                  {title}
+                </h3>
+                <p className="mt-3 text-sm leading-7 text-body">
+                  {description}
+                </p>
+              </article>
+            </Reveal>
+          ))}
+        </div>
+      </Container>
+    </section>
   );
 }
 
 function DirectionSection() {
   return (
-    <section className="bg-[#f5f7f6]">
-      <Container className="grid gap-10 py-20 sm:py-24 lg:grid-cols-[1fr_auto] lg:items-end lg:py-28">
-        <div className="max-w-2xl">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand-teal">
-            Looking ahead
-          </p>
-          <h2 className="mt-5 text-4xl font-semibold leading-tight tracking-[-0.045em] text-charcoal sm:text-5xl">
-            Looking beyond what exists today.
-          </h2>
-          <p className="mt-6 max-w-xl text-base leading-8 text-gray-600">
-            We believe meaningful progress comes from curiosity, practical
-            thinking and the willingness to explore better ways of doing
-            things. Our focus remains on helping ideas move towards
-            application and creating value through engineering.
-          </p>
-        </div>
+    <section className="overflow-hidden bg-white">
+      <Container className="py-20 sm:py-24 lg:py-28">
+        <Reveal className="relative overflow-hidden bg-charcoal px-7 py-12 text-white sm:px-12 sm:py-16 lg:px-16 lg:py-20">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full border border-white/10 sm:-right-8 sm:-top-36 sm:h-96 sm:w-96"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-32 right-24 h-64 w-64 rounded-full border border-brand-teal/30"
+          />
 
-        <Link
-          to="/#companies"
-          className="inline-flex w-fit items-center gap-3 bg-brand-teal px-6 py-4 text-sm font-semibold text-white transition-colors hover:bg-[#006d76]"
-        >
-          Explore our companies
-          <ArrowUpRight size={17} aria-hidden="true" />
-        </Link>
+          <div className="relative grid gap-10 lg:grid-cols-[1fr_auto] lg:items-end">
+            <div className="max-w-2xl">
+              <p className="if-eyebrow text-brand-aqua">Looking ahead</p>
+              <h2 className="if-display mt-6 text-4xl leading-[1.1] tracking-[-0.045em] text-white sm:text-5xl">
+                Our direction in engineering and people development.
+              </h2>
+              <p className="mt-6 max-w-xl text-base leading-8 text-white/65">
+                We believe meaningful progress comes from curiosity,
+                practical thinking and the willingness to explore better ways
+                of doing things. Our focus remains on helping ideas move
+                towards application and creating value through engineering.
+              </p>
+            </div>
+
+            <div className="flex flex-col items-start gap-4">
+              <Link
+                to="/companies"
+                className="inline-flex min-h-12 items-center gap-3 bg-brand-orange px-6 py-4 text-sm font-semibold text-charcoal transition-colors hover:bg-brand-yellow focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-yellow"
+              >
+                Explore our companies
+                <ArrowUpRight size={17} aria-hidden="true" />
+              </Link>
+              <Link
+                to="/contact"
+                className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-white/75 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-aqua"
+              >
+                Get in touch
+                <ArrowRight size={15} aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </Reveal>
       </Container>
     </section>
   );
@@ -320,6 +486,7 @@ export function AboutSections() {
       <AboutHero />
       <WhoWeAreSection />
       <OriginSection />
+      <PeopleDevelopmentSection />
       <PhilosophySection />
       <ValuesSection />
       <DirectionSection />

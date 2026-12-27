@@ -6,22 +6,26 @@ import {
   HomeCallToAction,
   HomeHero,
   OriginStory,
+  PeopleDevelopmentSection,
   PhilosophySection,
+  StoreSection,
 } from "../components/HomeSections";
 
 export function HomePage() {
   return (
     <SiteLayout
       pageTitle="International Focus | Engineering Ideas Into Real-World Impact"
-      pageDescription="International Focus brings together independent technology and engineering expertise around a shared vision for practical innovation and meaningful impact."
+      pageDescription="International Focus connects people, knowledge and independent engineering expertise through practical learning, innovation and real-world application."
     >
       <main className="bg-white text-charcoal">
         <HomeHero />
         <GroupIntroduction />
         <OriginStory />
+        <PeopleDevelopmentSection />
         <CompaniesSection />
         <PhilosophySection />
         <EcosystemSection />
+        <StoreSection />
         <HomeCallToAction />
       </main>
     </SiteLayout>

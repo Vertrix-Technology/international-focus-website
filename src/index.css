@@ -1,6 +1,10 @@
 ﻿@import "tailwindcss";
 @import "./styles/tokens.css";
 
+/* ----------------------------------------
+   Document foundation
+---------------------------------------- */
+
 *,
 *::before,
 *::after {
@@ -10,6 +14,7 @@
 html {
   min-width: 320px;
   scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
 }
 
 body {
@@ -18,7 +23,8 @@ body {
   margin: 0;
   background: var(--if-background);
   color: var(--if-text-primary);
-  font-family: var(--font-sans);
+  font-family: var(--if-font-body);
+  text-rendering: optimizeLegibility;
 }
 
 button,
@@ -37,9 +43,15 @@ a {
   color: inherit;
 }
 
-:focus-visible {
-  outline: 2px solid var(--color-brand-teal);
-  outline-offset: 4px;
+img,
+picture,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
 }
 
 ::selection {
@@ -47,7 +59,111 @@ a {
   background: var(--color-brand-teal);
 }
 
+/* ----------------------------------------
+   Accessible interaction defaults
+---------------------------------------- */
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-teal);
+  outline-offset: 4px;
+}
+
+:target {
+  scroll-margin-top: 6rem;
+}
+
+/* ----------------------------------------
+   Shared editorial utilities
+---------------------------------------- */
+
+.if-eyebrow {
+  font-family: var(--if-font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.if-display {
+  font-family: var(--if-font-display);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+}
+
+.if-technical {
+  font-family: var(--if-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ----------------------------------------
+   Shared motion conventions
+---------------------------------------- */
+
+/*
+ * Reveal content is only hidden while its observer is active.
+ * Reveal.tsx makes the content visible when:
+ * - reduced motion is requested;
+ * - IntersectionObserver is unavailable;
+ * - the element enters the viewport.
+ */
+
+.if-reveal {
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(0, 1.5rem, 0);
+
+  transition:
+    opacity var(--if-motion-reveal-duration) var(--if-motion-ease-out)
+      var(--if-reveal-delay, 0ms),
+    transform var(--if-motion-reveal-duration) var(--if-motion-ease-out)
+      var(--if-reveal-delay, 0ms),
+    visibility 0s linear var(--if-reveal-delay, 0ms);
+
+  will-change: opacity, transform;
+}
+
+.if-reveal[data-revealed="true"] {
+  opacity: 1;
+  visibility: visible;
+  transform: translate3d(0, 0, 0);
+
+  transition:
+    opacity var(--if-motion-reveal-duration) var(--if-motion-ease-out)
+      var(--if-reveal-delay, 0ms),
+    transform var(--if-motion-reveal-duration) var(--if-motion-ease-out)
+      var(--if-reveal-delay, 0ms),
+    visibility 0s;
+}
+
+.if-reveal--left {
+  transform: translate3d(-1.5rem, 0, 0);
+}
+
+.if-reveal--right {
+  transform: translate3d(1.5rem, 0, 0);
+}
+
+.if-reveal--scale {
+  transform: scale(0.975);
+}
+
+.if-reveal--left[data-revealed="true"],
+.if-reveal--right[data-revealed="true"],
+.if-reveal--scale[data-revealed="true"] {
+  transform: none;
+}
+
+/*
+ * Respect the operating system's motion preference.
+ * Content remains visible; only the movement is removed.
+ */
+
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   *,
   *::before,
   *::after {
@@ -55,5 +171,17 @@ a {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .if-reveal,
+  .if-reveal[data-revealed="true"],
+  .if-reveal--left,
+  .if-reveal--right,
+  .if-reveal--scale {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+    transition: none !important;
+    will-change: auto;
   }
 }

@@ -125,4 +125,4 @@ The hosting environment should provide:
 
 **International Focus**
 
-*Engineering Ideas Into Impact.*
+*Engineering Ideas Into Real-World Impact.*
