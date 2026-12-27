@@ -15,6 +15,7 @@ const exploreLinks = [
   { label: "Home", to: "/" },
   { label: "About International Focus", to: "/about" },
   { label: "Our Companies", to: "/companies" },
+  { label: "Careers", to: "/careers" },
   { label: "Contact", to: "/contact" },
 ];
 

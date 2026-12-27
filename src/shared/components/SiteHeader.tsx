@@ -8,6 +8,7 @@ const STORE_URL = "https://store-internationalfocus.mooo.com/";
 const navigation = [
   { label: "About", to: "/about" },
   { label: "Companies", to: "/companies" },
+  { label: "Careers", to: "/careers" },
   { label: "Contact", to: "/contact" },
 ];
 
