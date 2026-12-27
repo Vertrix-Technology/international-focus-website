@@ -1,13 +1,30 @@
 ﻿
 import { useState, type FormEvent } from "react";
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Check, CircleAlert, MessageSquare, Send } from "lucide-react";
+import {
+  ArrowDownRight,
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  CircleAlert,
+  MessageSquare,
+  Send,
+} from "lucide-react";
 import { Link } from "react-router";
 
+import {
+  createInquiry,
+  type InquiryType,
+} from "../api/inquiries";
 import { Reveal } from "../../../shared/components/Reveal";
 import { Container } from "../../../shared/layout/Container";
 import { SiteLayout } from "../../../shared/layout/SiteLayout";
 
-type EnquiryType = "general" | "partnership" | "business" | "media" | "other";
+type EnquiryType =
+  | "general"
+  | "partnership"
+  | "business"
+  | "media"
+  | "other";
 
 interface ContactFormValues {
   fullName: string;
@@ -19,6 +36,12 @@ interface ContactFormValues {
 }
 
 type ContactFormErrors = Partial<Record<keyof ContactFormValues, string>>;
+
+type SubmissionState =
+  | { status: "idle" }
+  | { status: "submitting" }
+  | { status: "success" }
+  | { status: "error"; message: string };
 
 const INITIAL_VALUES: ContactFormValues = {
   fullName: "",
@@ -36,6 +59,14 @@ const ENQUIRY_OPTIONS: { value: EnquiryType; label: string }[] = [
   { value: "media", label: "Media enquiry" },
   { value: "other", label: "Other" },
 ];
+
+const API_ENQUIRY_TYPES: Record<EnquiryType, InquiryType> = {
+  general: "GeneralInquiry",
+  partnership: "PartnershipCollaboration",
+  business: "BusinessInquiry",
+  media: "Media",
+  other: "Others",
+};
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -59,7 +90,8 @@ function validateForm(values: ContactFormValues): ContactFormErrors {
   }
 
   if (values.message.trim().length < 20) {
-    errors.message = "Please provide a little more detail (at least 20 characters).";
+    errors.message =
+      "Please provide a little more detail (at least 20 characters).";
   }
 
   return errors;
@@ -80,8 +112,16 @@ function FieldError({ id, message }: FieldErrorProps) {
   if (!message) return null;
 
   return (
-    <p id={id} className="mt-2 flex items-start gap-2 text-sm text-red-700" role="alert">
-      <CircleAlert size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
+    <p
+      id={id}
+      className="mt-2 flex items-start gap-2 text-sm text-red-700"
+      role="alert"
+    >
+      <CircleAlert
+        size={15}
+        className="mt-0.5 shrink-0"
+        aria-hidden="true"
+      />
       <span>{message}</span>
     </p>
   );
@@ -90,26 +130,37 @@ function FieldError({ id, message }: FieldErrorProps) {
 export function ContactPage() {
   const [values, setValues] = useState<ContactFormValues>(INITIAL_VALUES);
   const [errors, setErrors] = useState<ContactFormErrors>({});
-  const [showValidationNotice, setShowValidationNotice] = useState(false);
+  const [submission, setSubmission] = useState<SubmissionState>({
+    status: "idle",
+  });
+
+  const isSubmitting = submission.status === "submitting";
 
   const updateField = <K extends keyof ContactFormValues>(
     field: K,
     value: ContactFormValues[K],
   ) => {
+    if (isSubmitting) return;
+
     setValues((current) => ({ ...current, [field]: value }));
-    setShowValidationNotice(false);
+
+    if (submission.status !== "idle") {
+      setSubmission({ status: "idle" });
+    }
 
     if (errors[field]) {
       setErrors((current) => ({ ...current, [field]: undefined }));
     }
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    if (isSubmitting) return;
 
     const nextErrors = validateForm(values);
     setErrors(nextErrors);
-    setShowValidationNotice(false);
+    setSubmission({ status: "idle" });
 
     const firstInvalidField = Object.keys(nextErrors)[0] as
       | keyof ContactFormValues
@@ -120,7 +171,32 @@ export function ContactPage() {
       return;
     }
 
-    setShowValidationNotice(true);
+    if (!values.enquiryType) return;
+
+    setSubmission({ status: "submitting" });
+
+    try {
+      await createInquiry({
+        fullName: values.fullName.trim(),
+        email: values.email.trim(),
+        organization: values.organisation.trim(),
+        inquiryType: API_ENQUIRY_TYPES[values.enquiryType],
+        subject: values.subject.trim(),
+        message: values.message.trim(),
+      });
+
+      setValues(INITIAL_VALUES);
+      setErrors({});
+      setSubmission({ status: "success" });
+    } catch (error) {
+      setSubmission({
+        status: "error",
+        message:
+          error instanceof Error
+            ? error.message
+            : "Something went wrong while submitting your enquiry. Please try again.",
+      });
+    }
   };
 
   return (
@@ -263,6 +339,7 @@ export function ContactPage() {
                   <form
                     onSubmit={handleSubmit}
                     noValidate
+                    aria-busy={isSubmitting}
                     className="border border-border-subtle bg-white p-6 sm:p-9 lg:p-12"
                   >
                     <div className="mb-10 flex items-start justify-between gap-5">
@@ -277,226 +354,283 @@ export function ContactPage() {
                       </span>
                     </div>
 
-                    <div className="grid gap-x-8 gap-y-8 sm:grid-cols-2">
-                      <div>
-                        <label htmlFor="contact-fullName" className={labelClassName}>
-                          Full name <span className="text-brand-orange">*</span>
-                        </label>
-                        <input
-                          id="contact-fullName"
-                          name="fullName"
-                          type="text"
-                          autoComplete="name"
-                          required
-                          maxLength={100}
-                          value={values.fullName}
-                          onChange={(event) =>
-                            updateField("fullName", event.target.value)
-                          }
-                          aria-invalid={Boolean(errors.fullName)}
-                          aria-describedby={
-                            errors.fullName ? "contact-fullName-error" : undefined
-                          }
-                          className={inputClassName}
-                          placeholder="Your name"
-                        />
-                        <FieldError
-                          id="contact-fullName-error"
-                          message={errors.fullName}
-                        />
-                      </div>
-
-                      <div>
-                        <label htmlFor="contact-email" className={labelClassName}>
-                          Email address <span className="text-brand-orange">*</span>
-                        </label>
-                        <input
-                          id="contact-email"
-                          name="email"
-                          type="email"
-                          autoComplete="email"
-                          required
-                          maxLength={254}
-                          value={values.email}
-                          onChange={(event) =>
-                            updateField("email", event.target.value)
-                          }
-                          aria-invalid={Boolean(errors.email)}
-                          aria-describedby={
-                            errors.email ? "contact-email-error" : undefined
-                          }
-                          className={inputClassName}
-                          placeholder="you@example.com"
-                        />
-                        <FieldError
-                          id="contact-email-error"
-                          message={errors.email}
-                        />
-                      </div>
-
-                      <div>
-                        <label
-                          htmlFor="contact-organisation"
-                          className={labelClassName}
-                        >
-                          Organisation
-                          <span className="ml-2 font-normal normal-case tracking-normal text-muted">
-                            (optional)
-                          </span>
-                        </label>
-                        <input
-                          id="contact-organisation"
-                          name="organisation"
-                          type="text"
-                          autoComplete="organization"
-                          maxLength={150}
-                          value={values.organisation}
-                          onChange={(event) =>
-                            updateField("organisation", event.target.value)
-                          }
-                          className={inputClassName}
-                          placeholder="Company or organisation"
-                        />
-                      </div>
-
-                      <div>
-                        <label
-                          htmlFor="contact-enquiryType"
-                          className={labelClassName}
-                        >
-                          Enquiry type <span className="text-brand-orange">*</span>
-                        </label>
-                        <select
-                          id="contact-enquiryType"
-                          name="enquiryType"
-                          required
-                          value={values.enquiryType}
-                          onChange={(event) =>
-                            updateField(
-                              "enquiryType",
-                              event.target.value as EnquiryType | "",
-                            )
-                          }
-                          aria-invalid={Boolean(errors.enquiryType)}
-                          aria-describedby={
-                            errors.enquiryType
-                              ? "contact-enquiryType-error"
-                              : undefined
-                          }
-                          className={`${inputClassName} appearance-none ${
-                            values.enquiryType ? "" : "text-[#969D9D]"
-                          }`}
-                        >
-                          <option value="" disabled>
-                            Select a category
-                          </option>
-                          {ENQUIRY_OPTIONS.map((option) => (
-                            <option key={option.value} value={option.value}>
-                              {option.label}
-                            </option>
-                          ))}
-                        </select>
-                        <FieldError
-                          id="contact-enquiryType-error"
-                          message={errors.enquiryType}
-                        />
-                      </div>
-
-                      <div className="sm:col-span-2">
-                        <label htmlFor="contact-subject" className={labelClassName}>
-                          Subject <span className="text-brand-orange">*</span>
-                        </label>
-                        <input
-                          id="contact-subject"
-                          name="subject"
-                          type="text"
-                          required
-                          maxLength={160}
-                          value={values.subject}
-                          onChange={(event) =>
-                            updateField("subject", event.target.value)
-                          }
-                          aria-invalid={Boolean(errors.subject)}
-                          aria-describedby={
-                            errors.subject ? "contact-subject-error" : undefined
-                          }
-                          className={inputClassName}
-                          placeholder="What would you like to discuss?"
-                        />
-                        <FieldError
-                          id="contact-subject-error"
-                          message={errors.subject}
-                        />
-                      </div>
-
-                      <div className="sm:col-span-2">
-                        <div className="flex items-end justify-between gap-4">
+                    <fieldset
+                      disabled={isSubmitting}
+                      className="m-0 min-w-0 border-0 p-0"
+                    >
+                      <div className="grid gap-x-8 gap-y-8 sm:grid-cols-2">
+                        <div>
                           <label
-                            htmlFor="contact-message"
+                            htmlFor="contact-fullName"
                             className={labelClassName}
                           >
-                            Message <span className="text-brand-orange">*</span>
+                            Full name{" "}
+                            <span className="text-brand-orange">*</span>
                           </label>
-                          <span className="mb-2 font-mono text-[10px] text-muted">
-                            {values.message.length}/5000
-                          </span>
+                          <input
+                            id="contact-fullName"
+                            name="fullName"
+                            type="text"
+                            autoComplete="name"
+                            required
+                            maxLength={100}
+                            value={values.fullName}
+                            onChange={(event) =>
+                              updateField("fullName", event.target.value)
+                            }
+                            aria-invalid={Boolean(errors.fullName)}
+                            aria-describedby={
+                              errors.fullName
+                                ? "contact-fullName-error"
+                                : undefined
+                            }
+                            className={inputClassName}
+                            placeholder="Your name"
+                          />
+                          <FieldError
+                            id="contact-fullName-error"
+                            message={errors.fullName}
+                          />
                         </div>
-                        <textarea
-                          id="contact-message"
-                          name="message"
-                          required
-                          rows={6}
-                          maxLength={5000}
-                          value={values.message}
-                          onChange={(event) =>
-                            updateField("message", event.target.value)
-                          }
-                          aria-invalid={Boolean(errors.message)}
-                          aria-describedby={
-                            errors.message ? "contact-message-error" : undefined
-                          }
-                          className={`${inputClassName} min-h-36 resize-y border border-border-subtle px-4 py-4 focus:border-brand-teal`}
-                          placeholder="Tell us a little about your enquiry..."
-                        />
-                        <FieldError
-                          id="contact-message-error"
-                          message={errors.message}
-                        />
+
+                        <div>
+                          <label
+                            htmlFor="contact-email"
+                            className={labelClassName}
+                          >
+                            Email address{" "}
+                            <span className="text-brand-orange">*</span>
+                          </label>
+                          <input
+                            id="contact-email"
+                            name="email"
+                            type="email"
+                            autoComplete="email"
+                            required
+                            maxLength={254}
+                            value={values.email}
+                            onChange={(event) =>
+                              updateField("email", event.target.value)
+                            }
+                            aria-invalid={Boolean(errors.email)}
+                            aria-describedby={
+                              errors.email
+                                ? "contact-email-error"
+                                : undefined
+                            }
+                            className={inputClassName}
+                            placeholder="you@example.com"
+                          />
+                          <FieldError
+                            id="contact-email-error"
+                            message={errors.email}
+                          />
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="contact-organisation"
+                            className={labelClassName}
+                          >
+                            Organisation
+                            <span className="ml-2 font-normal normal-case tracking-normal text-muted">
+                              (optional)
+                            </span>
+                          </label>
+                          <input
+                            id="contact-organisation"
+                            name="organisation"
+                            type="text"
+                            autoComplete="organization"
+                            maxLength={150}
+                            value={values.organisation}
+                            onChange={(event) =>
+                              updateField("organisation", event.target.value)
+                            }
+                            className={inputClassName}
+                            placeholder="Company or organisation"
+                          />
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="contact-enquiryType"
+                            className={labelClassName}
+                          >
+                            Enquiry type{" "}
+                            <span className="text-brand-orange">*</span>
+                          </label>
+                          <select
+                            id="contact-enquiryType"
+                            name="enquiryType"
+                            required
+                            value={values.enquiryType}
+                            onChange={(event) =>
+                              updateField(
+                                "enquiryType",
+                                event.target.value as EnquiryType | "",
+                              )
+                            }
+                            aria-invalid={Boolean(errors.enquiryType)}
+                            aria-describedby={
+                              errors.enquiryType
+                                ? "contact-enquiryType-error"
+                                : undefined
+                            }
+                            className={`${inputClassName} appearance-none ${
+                              values.enquiryType ? "" : "text-[#969D9D]"
+                            }`}
+                          >
+                            <option value="" disabled>
+                              Select a category
+                            </option>
+                            {ENQUIRY_OPTIONS.map((option) => (
+                              <option key={option.value} value={option.value}>
+                                {option.label}
+                              </option>
+                            ))}
+                          </select>
+                          <FieldError
+                            id="contact-enquiryType-error"
+                            message={errors.enquiryType}
+                          />
+                        </div>
+
+                        <div className="sm:col-span-2">
+                          <label
+                            htmlFor="contact-subject"
+                            className={labelClassName}
+                          >
+                            Subject{" "}
+                            <span className="text-brand-orange">*</span>
+                          </label>
+                          <input
+                            id="contact-subject"
+                            name="subject"
+                            type="text"
+                            required
+                            maxLength={160}
+                            value={values.subject}
+                            onChange={(event) =>
+                              updateField("subject", event.target.value)
+                            }
+                            aria-invalid={Boolean(errors.subject)}
+                            aria-describedby={
+                              errors.subject
+                                ? "contact-subject-error"
+                                : undefined
+                            }
+                            className={inputClassName}
+                            placeholder="What would you like to discuss?"
+                          />
+                          <FieldError
+                            id="contact-subject-error"
+                            message={errors.subject}
+                          />
+                        </div>
+
+                        <div className="sm:col-span-2">
+                          <div className="flex items-end justify-between gap-4">
+                            <label
+                              htmlFor="contact-message"
+                              className={labelClassName}
+                            >
+                              Message{" "}
+                              <span className="text-brand-orange">*</span>
+                            </label>
+                            <span className="mb-2 font-mono text-[10px] text-muted">
+                              {values.message.length}/5000
+                            </span>
+                          </div>
+                          <textarea
+                            id="contact-message"
+                            name="message"
+                            required
+                            rows={6}
+                            maxLength={5000}
+                            value={values.message}
+                            onChange={(event) =>
+                              updateField("message", event.target.value)
+                            }
+                            aria-invalid={Boolean(errors.message)}
+                            aria-describedby={
+                              errors.message
+                                ? "contact-message-error"
+                                : undefined
+                            }
+                            className={`${inputClassName} min-h-36 resize-y border border-border-subtle px-4 py-4 focus:border-brand-teal`}
+                            placeholder="Tell us a little about your enquiry..."
+                          />
+                          <FieldError
+                            id="contact-message-error"
+                            message={errors.message}
+                          />
+                        </div>
                       </div>
-                    </div>
 
-                    <div className="mt-8 border-t border-border-subtle pt-7">
-                      <p className="text-xs leading-6 text-muted">
-                        By providing your details, you acknowledge that you
-                        have read our{" "}
-                        <Link
-                          to="/privacy-policy"
-                          className="font-semibold text-brand-teal underline decoration-brand-teal/40 underline-offset-4 hover:text-brand-orange"
+                      <div className="mt-8 border-t border-border-subtle pt-7">
+                        <p className="text-xs leading-6 text-muted">
+                          By providing your details, you acknowledge that you
+                          have read our{" "}
+                          <Link
+                            to="/privacy-policy"
+                            className="font-semibold text-brand-teal underline decoration-brand-teal/40 underline-offset-4 hover:text-brand-orange"
+                          >
+                            Privacy Policy
+                          </Link>
+                          .
+                        </p>
+
+                        <button
+                          type="submit"
+                          disabled={isSubmitting}
+                          className="group mt-7 inline-flex min-h-14 w-full items-center justify-between gap-5 bg-brand-teal px-6 py-4 text-left text-sm font-semibold text-white transition-colors hover:bg-charcoal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-orange disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:min-w-64"
                         >
-                          Privacy Policy
-                        </Link>
-                        .
-                      </p>
+                          <span className="flex items-center gap-3">
+                            <Send size={16} aria-hidden="true" />
+                            {isSubmitting
+                              ? "Sending enquiry..."
+                              : "Send enquiry"}
+                          </span>
+                          <ArrowRight
+                            size={17}
+                            className="transition-transform group-hover:translate-x-1"
+                            aria-hidden="true"
+                          />
+                        </button>
+                      </div>
+                    </fieldset>
 
-                      <button
-                        type="submit"
-                        className="group mt-7 inline-flex min-h-14 w-full items-center justify-between gap-5 bg-brand-teal px-6 py-4 text-left text-sm font-semibold text-white transition-colors hover:bg-charcoal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-orange sm:w-auto sm:min-w-64"
-                      >
-                        <span className="flex items-center gap-3">
-                          <Send size={16} aria-hidden="true" />
-                          Check enquiry details
-                        </span>
-                        <ArrowRight
-                          size={17}
-                          className="transition-transform group-hover:translate-x-1"
-                          aria-hidden="true"
-                        />
-                      </button>
-                    </div>
-
-                    {showValidationNotice && (
+                    {submission.status === "error" && (
                       <div
-                        className="mt-8 border-l-2 border-brand-orange bg-surface p-5"
+                        className="mt-8 border-l-2 border-red-600 bg-red-50 p-5"
+                        role="alert"
+                      >
+                        <div className="flex items-start gap-3">
+                          <CircleAlert
+                            size={19}
+                            className="mt-0.5 shrink-0 text-red-700"
+                            aria-hidden="true"
+                          />
+                          <div>
+                            <h3 className="text-sm font-semibold text-charcoal">
+                              Your enquiry could not be sent
+                            </h3>
+                            <p className="mt-2 text-sm leading-6 text-body">
+                              {submission.message}
+                            </p>
+                            <p className="mt-2 text-sm leading-6 text-body">
+                              Your details are still in the form. Please try
+                              again.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {submission.status === "success" && (
+                      <div
+                        className="mt-8 border-l-2 border-brand-teal bg-surface p-5"
                         role="status"
                         aria-live="polite"
                       >
@@ -508,13 +642,11 @@ export function ContactPage() {
                           />
                           <div>
                             <h3 className="text-sm font-semibold text-charcoal">
-                              Your details passed local validation
+                              Your enquiry has been submitted
                             </h3>
                             <p className="mt-2 text-sm leading-6 text-body">
-                              This form is not connected to a contact service.
-                              Your enquiry has not been sent to International
-                              Focus. This message is not a submission
-                              confirmation.
+                              Thank you for contacting International Focus.
+                              Your enquiry has been received successfully.
                             </p>
                           </div>
                         </div>
