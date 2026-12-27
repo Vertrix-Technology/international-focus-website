@@ -6,6 +6,7 @@ import {
   OblivionTechnologiesPage,
 } from "../features/companies/pages/CompaniesPages";
 import { ContactPage } from "../features/contact/pages/ContactPage";
+import { CareersPage } from "../features/careers/pages/CareersPage";
 import { HomePage } from "../features/home/pages/HomePage";
 import { NotFoundPage } from "../features/not-found/pages/NotFoundPage";
 import { PrivacyPolicyPage } from "../features/legal/pages/PrivacyPolicyPage";
@@ -26,6 +27,7 @@ function App() {
           path="/companies/altair-unmanned-technologies"
           element={<AltairUnmannedTechnologiesPage />}
         />
+        <Route path="/careers" element={<CareersPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
         <Route path="/terms-of-use" element={<TermsOfUsePage />} />
